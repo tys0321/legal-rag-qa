@@ -11,13 +11,25 @@ from typing import Any
 from rank_bm25 import BM25Okapi
 
 _TOKEN_RE = re.compile(
-    r"第[一二三四五六七八九十百千0-9]+[条款章节编]|[\u4e00-\u9fff]{2,}|[A-Za-z0-9]{2,}"
+    r"第[一二三四五六七八九十百千0-9]+[条款章节编]|[A-Za-z0-9]{2,}"
 )
+_CJK_RE = re.compile(r"[\u4e00-\u9fff]+")
 
 
 def tokenize(text: str) -> list[str]:
+    """法条号 / 英文数字 token + 中文 bigram。
+
+    中文连续串必须切成 bigram，不能整串当一个 token：之前用
+    ``[\\u4e00-\\u9fff]{2,}`` 会把「七天无理由退货适用于哪些商品」整句
+    变成一个词，永远匹配不上任何文档，BM25 通道实际等于失效。
+    """
     text = (text or "").lower()
     tokens = _TOKEN_RE.findall(text)
+    for run in _CJK_RE.findall(text):
+        if len(run) == 1:
+            tokens.append(run)
+        else:
+            tokens.extend(run[i : i + 2] for i in range(len(run) - 1))
     if tokens:
         return tokens
     # 极短文本：逐字
