@@ -1,145 +1,131 @@
 # Legal RAG QA · 法律知识问答助手
 
-> 基于 RAG 检索增强生成的法律知识问答系统，让普通人也能像律师一样快速查到准确法条。
+> 一个面向普通人的法律问答产品，也是一套给法律从业者用的工作台。
+> 核心承诺只有一句：**每个回答都能点回原文，查不到就直说。**
 
-[![Python](https://img.shields.io/badge/Python-3.10+-blue?logo=python&logoColor=white)](https://www.python.org/)
-[![DeepSeek](https://img.shields.io/badge/LLM-DeepSeek--Chat-green)](https://platform.deepseek.com/)
-[![Dify](https://img.shields.io/badge/RAG-Dify-purple)](https://dify.ai/)
-[![Streamlit](https://img.shields.io/badge/Frontend-Streamlit-red?logo=streamlit&logoColor=white)](https://streamlit.io/)
+普通人遇到法律问题时同时面对两道墙：**门槛高**——不知道用哪部法、第几条；**成本高**——咨询一次动辄几百上千。通用大模型看起来能答，但它会把法条编号编得像真的——而法律场景里，答错一条比答不出来更危险。
+
+所以这个产品的设计重心不是"能回答"，而是"**敢被相信**"。
+
+| 指标 | 数值 |
+|---|---|
+| 知识库 | **377 部现行法规** / **26,371 个检索切片** |
+| 检索链路 | 条款精确匹配 + 稠密向量 + BM25 → RRF 融合 → 重排 |
+| 检索评测 | 7 场景 × 35 题，覆盖度 **35/35**（可复现脚本） |
+| 测试 | **103 个 pytest 用例**，按 M1–M7 里程碑组织 |
+| 技术栈 | FastAPI + React/TypeScript + MySQL + DeepSeek + bge-small-zh |
+
+![问答界面](screenshots/02-chat.png)
 
 ---
 
-## 项目简介
+## 一、两条产品线，一个底座
 
-普通人遇到法律问题（借钱不还、劳动纠纷、租房押金）时，面临两大痛点：**查法条门槛高**（不知道用哪部法、找不到第几条）、**律师咨询贵**（线下咨询动辄几百起）。
+**面向普通人：法律问答。**
+提问 → 检索法条 → 生成带 `[n]` 引用溯源的回答 → 点击跳转原文。查不到就明说"未检索到相关依据"，不编。
 
-本项目独立从 0 到 1 完成需求定义、RAG 流程搭建、产品设计与全栈开发，构建了一个**回答带法条引用溯源、可点击跳转原文**的法律问答助手。
+**面向从业者：办案工作台。**
+法官 / 检察官 / 律师三种工作台视图，围绕同一个案件对象展开：犯罪构成清单核对、法条与类案检索、意见书起草、合同审查、赔偿计算器、文书模板、Word/PDF 导出。
 
-## 核心数据
+两条线共用一套检索与引用能力——**公众端要的是"看懂"，专业端要的是"可引用"，底座是同一个**。
 
-| 指标 | 数值 |
-|------|------|
-| 收录法律法规 | **377 部** |
-| 检索切片数 | **26,371 个** |
-| 注册用户 | **28 人**（含法律从业者） |
-| 真实对话 | **146 条** |
-| 开发周期 | ~2 个月 |
+## 二、三个决定"敢不敢用"的机制
 
-MVP 阶段全量入库 377 部法规 / 26,371 切片；产品化重构后仓库以 16 部评测种子集交付演示，全量数据在本机可复现。
+**1. 引用必须能映射回原文。**
+回答里的 `[1] [2]` 会被解析回真实检索结果；映射不上的引用直接丢弃。模型没按格式引用时，降级回传 Top-N 原文供人工复核。另有 `citation_verify` 做二次校验。
 
-## 产品特性
+**2. 宁可多检索一次，不可漏一次。**
+只有问候、寒暄、纯通识概念走快路径直接答；**拿不准的一律走完整 RAG**。法律场景的安全边界，应该往保守的一侧画。
 
-### 核心功能
-- **智能问答**：基于 RAG 检索增强生成，回答法律问题并引用具体法条
-- **引用溯源**：每条回答附法条出处，可点击跳转至原文位置
-- **多轮追问**：支持上下文连续对话，逐步深入问题
-- **常识秒回**：非法律类问题快速回复，不走完整 RAG 链路
+**3. 为"仍然会错"设计护栏。**
+法规**效力状态**检测（现行有效 / 已修订 / 已废止）并在回答中标注；常驻免责声明；涉及时效、管辖、证据的维权场景强制提示。可选的 `critic` 自批评链路默认关闭——它会把时延翻倍，只在质检时打开。
 
-### 产品设计亮点
-- **风险兜底**：顶部常驻 AI 免责声明，回答末尾自动追加"建议咨询专业律师"
-- **快捷提问**：首页推荐常见法律问题（劳动合同、宪法权利、违约金等）
-- **用户系统**：注册登录、角色权限管理（普通用户/管理员）
+## 三、检索链路：为什么要做混合
 
-### 管理后台
-- **数据看板**：用户数、会话数、消息数、文档数、检索块数一目了然
-- **用户管理**：搜索、角色分配、用户删除
-- **数据备份**：备份并恢复用户、会话与知识库索引。代码发版用 Git
-- **操作日志**：完整记录所有管理操作
-
-## 技术架构
-
-```
-┌─────────────┐     ┌──────────────┐     ┌─────────────┐
-│  Streamlit  │────▶│  DeepSeek API │────▶│  RAG 检索   │
-│  前端对话界面 │◀────│  (大模型生成)  │◀────│  (向量数据库) │
-└─────────────┘     └──────────────┘     └─────────────┘
-        │                                      │
-        ▼                                      ▼
-┌─────────────┐     ┌──────────────┐     ┌─────────────┐
-│  JSON 文件  │     │   用户权限    │     │  法律文档库  │
-│  会话持久化  │     │   管理后台    │     │  377部法规   │
-└─────────────┘     └──────────────┘     └─────────────┘
+```mermaid
+flowchart LR
+    Q[用户问题] --> R{查询路由}
+    R -->|问候 / 通识| F[LLM 直答]
+    R -->|法条 / 拿不准| H[混合召回]
+    H --> A1[条款精确匹配<br/>第X条]
+    H --> A2[稠密向量<br/>bge-small-zh 512 维]
+    H --> A3[BM25<br/>法条号 + 中文 n-gram]
+    A1 --> FUSE[RRF 融合<br/>k=60，条款权重 1.2]
+    A2 --> FUSE
+    A3 --> FUSE
+    FUSE --> RR[重排 rerank]
+    RR --> SORT[效力状态排序<br/>现行有效优先]
+    SORT --> G[LLM 生成<br/>强制引用]
+    G --> V[引用解析 + 校验]
+    V --> OUT[答案 + 可跳转原文]
 ```
 
-### 技术栈
-- **前端**：React 18 + TypeScript + Vite（Web）
-- **后端**：Python + FastAPI
-- **大模型（LLM）**：DeepSeek Chat API
-- **RAG**：自研检索增强（分块 / 向量检索 / 引用溯源；后续混合检索+重排）
-- **业务库**：MySQL 8（任务书硬性要求）
-- **向量检索**：本地向量库（开发）/ Qdrant（Docker Compose）
-- **部署**：Docker Compose（`deploy/docker-compose.yml`）
-- **测试**：pytest + `scripts/smoke_m0.py`
+三条召回各有盲区：纯向量对"第X条"这种编号不敏感；纯 BM25 对同义表达不敏感；条款精确匹配只能命中显式编号。**RRF 把三路排序融合，再重排截断**，比任何单路都稳。
 
-## 快速开始
+工程上还有一层兜底：向量库未入库时自动降级为词面扫描（`lexical_kb`），保证演示环境开箱可用。
 
-### 环境要求
-- Python 3.10+、Node.js 18+
-- DeepSeek API Key
-- Docker（可选，用于 MySQL / Qdrant / 全栈 Compose）
+## 四、评测：两套，测的不是一回事
 
-### 本机开发（摘要）
+**① 覆盖度评测**（`scripts/run_eval_citations.py`）——知识库里有没有这部法。
+七场景 35 题，词面扫描 16 部评测种子集，不依赖向量库：
+
+```
+total=35  hits=35  hit_rate=100.00%  cover=100.00%  pass=True
+```
+
+这个 100% 说明的是"种子集覆盖了这 35 个问题该用的法"，**不等于检索质量**。
+
+**② 检索质量评测**（`scripts/run_eval_retrieval.py`）——正确的条文能不能排进 Top-K。
+走完整的 `hybrid_search` 链路，指标分两层：法规命中（找到那部法）、条级命中（找到那一**条**）。
+
+```powershell
+$env:PYTHONPATH = "backend"
+.\.venv\Scripts\python.exe -X utf8 scripts/run_eval_retrieval.py --top-k 4
+```
+
+> 说明：条级期望只在该问题存在唯一主条文时标注。35 题里有 3 题不标——其中 2 题的法规（工伤保险条例、政府信息公开条例）**根本不在 377 部索引里**，这是评测顺带暴露的知识库缺口。
+
+**为什么要拆两层**：法规命中 90%+ 看起来很好，但用户点开引用发现条文不对，信任照样归零。只有条级命中才接近真实体验。
+
+## 五、工程与部署
+
+| 层 | 实现 |
+|---|---|
+| 前端 | React 18 + TypeScript + Vite；38 个组件，含三类工作台与导出 |
+| 后端 | FastAPI 分层：`api / services / repositories / schemas / core`，31 个 service 模块 |
+| 数据 | MySQL 8（默认，Compose 内置）；SQLite 兼容用于本地快速启动 |
+| 向量 | 本地索引（开发）/ Qdrant（Compose 可选，`VECTOR_BACKEND=qdrant`） |
+| LLM | DeepSeek Chat，Key 只在后端 `.env` |
+| 文档 | docx / pdf / txt / md 上传异步入库；扫描件走 RapidOCR（离线） |
+| 运维 | Docker Compose 一键起 mysql + qdrant + api + web + nginx；版本快照备份与恢复 |
+| 测试 | 103 个用例，按 M1–M7 组织（RAG → 律师端 → 律所线索 → 类案/法规 → 计算器/模板 → 合同审查 → 反馈） |
 
 ```bash
-git clone https://github.com/tys0321/legal-rag-qa.git
-cd legal-rag-qa
-
-# 基础设施
-docker compose -f deploy/docker-compose.yml up -d mysql qdrant
-
-# 配置 .env（DEEPSEEK_API_KEY / MySQL / 向量后端）后：
-cd backend && pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
-
-# 另开终端
+docker compose -f deploy/docker-compose.yml up -d
+cd backend && pip install -r requirements.txt && uvicorn app.main:app --port 8000
 cd frontend && npm install && npm run dev
 ```
 
-完整步骤、Compose 全栈端口与烟测清单见 **[docs/DEPLOY.md](docs/DEPLOY.md)**。
+详细端口与烟测清单见 [docs/DEPLOY.md](docs/DEPLOY.md)。
 
-## 项目职责
+## 六、已知局限（不藏）
 
-本项目由一人独立完成全流程：
+- **知识库有缺口**：工伤保险条例、政府信息公开条例等高频法规不在 377 部索引里，评测已暴露。
+- **条级命中依赖切块粒度**：部分短条文被并入章级块，条款号精确匹配在这些块上会失效。
+- **覆盖率评测用的是 16 部种子集**，不是全量 377 部，100% 不能外推。
+- **评测集是构造的**，覆盖的是我想到的场景，不是真实用户分布；下一步要接真实提问日志。
+- **critic 默认关闭**：开一次会让时延接近翻倍，目前只用于质检。
 
-1. **需求分析**：调研法律问答场景痛点，分析竞品（ChatLaw 等），定义产品方向
-2. **数据采集**：编写爬虫采集 377 部现行法律法规文本
-3. **RAG 搭建**：设计文档切片策略，基于 Dify 搭建检索增强生成流程
-4. **产品设计**：设计引用溯源、多轮对话、风险兜底等交互逻辑
-5. **全栈开发**：独立完成前端界面、用户系统、管理后台、数据备份
-6. **质量保障**：编写 pytest 测试用例，API 恢复验证
+## 七、截图
 
-## 目录结构
+| 问答（带引用溯源） | 管理后台 |
+|---|---|
+| ![问答](screenshots/02-chat.png) | ![后台](screenshots/03-admin.png) |
 
-```
-legal-rag-qa/
-├── app.py              # Streamlit 主应用
-├── pages/
-│   ├── chat.py         # 对话页面
-│   └── admin.py        # 管理后台
-├── data/
-│   ├── laws/           # 法律法规原文
-│   └── sessions/       # 会话持久化
-├── tests/              # pytest 测试用例
-└── requirements.txt
-```
-
-## 截图
-
-### 主界面
-![主界面](https://raw.githubusercontent.com/tys0321/legal-rag-qa/main/screenshots/01-home.png)
-
-### 问答效果（回答带法条引用溯源）
-![问答效果](https://raw.githubusercontent.com/tys0321/legal-rag-qa/main/screenshots/02-chat.png)
-
-### 管理后台（数据看板 & 用户管理）
-![管理后台](https://raw.githubusercontent.com/tys0321/legal-rag-qa/main/screenshots/03-admin.png)
-
-### 数据备份 & 操作日志
-![数据备份](screenshots/04-version.png)
-
-### 高保真原型设计稿
-![高保真原型](https://raw.githubusercontent.com/tys0321/legal-rag-qa/main/screenshots/05-prototype.png)
+| 版本快照 | 高保真原型 |
+|---|---|
+| ![版本](screenshots/04-version.png) | ![原型](screenshots/05-prototype.png) |
 
 ## License
 
-MIT License
+MIT
