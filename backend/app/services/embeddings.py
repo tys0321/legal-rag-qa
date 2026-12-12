@@ -42,17 +42,30 @@ def _file_big_enough(path: Path, min_bytes: int = 1_000_000) -> bool:
 
 
 def _has_local_model_files(model_name: str | None = None) -> bool:
-    """当前配置模型的 fastembed 缓存里是否已有完整 onnx。"""
+    """当前配置模型的 fastembed 缓存里是否已有完整 onnx。
+
+    兼容两种缓存布局：
+    - 新版 HuggingFace 风格：``models--<repo>/blobs|snapshots/*``
+    - 旧版 fastembed 自带目录：``fast-<name>/model_optimized.onnx``
+    老仓库迁移过来时常是后一种，之前只认前者，会让稠密检索被误判为不可用。
+    """
     name = model_name or settings.embedding_model
     root = FASTEMBED_CACHE / _hf_cache_dir_name(_cache_repo(name))
-    if not root.exists():
-        return False
-    blobs = root / "blobs"
-    if blobs.exists():
-        for path in blobs.iterdir():
+    if root.exists():
+        blobs = root / "blobs"
+        if blobs.exists():
+            for path in blobs.iterdir():
+                if _file_big_enough(path):
+                    return True
+        if any(_file_big_enough(path) for path in root.rglob("model_optimized.onnx")):
+            return True
+
+    legacy = FASTEMBED_CACHE / f"fast-{name.split('/')[-1].lower()}"
+    if legacy.exists():
+        for path in legacy.rglob("model_optimized.onnx"):
             if _file_big_enough(path):
                 return True
-    return any(_file_big_enough(path) for path in root.rglob("model_optimized.onnx"))
+    return False
 
 
 if _has_local_model_files():
