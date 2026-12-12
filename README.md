@@ -91,8 +91,8 @@ $env:PYTHONPATH = "backend"
 
 | 层 | 实现 |
 |---|---|
-| 前端 | React 18 + TypeScript + Vite；38 个组件，含三类工作台与导出 |
-| 后端 | FastAPI 分层：`api / services / repositories / schemas / core`，31 个 service 模块 |
+| 前端 | React 18 + TypeScript + Vite；34 个组件，含三类工作台与导出 |
+| 后端 | FastAPI 分层：`api / services / repositories / schemas / core`，30 个 service 模块 / 18 组路由 |
 | 数据 | MySQL 8（默认，Compose 内置）；SQLite 兼容用于本地快速启动 |
 | 向量 | 本地索引（开发）/ Qdrant（Compose 可选，`VECTOR_BACKEND=qdrant`） |
 | LLM | DeepSeek Chat，Key 只在后端 `.env` |
