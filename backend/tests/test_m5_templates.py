@@ -4,21 +4,7 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-from app.core.auth import get_current_user
-from app.main import app
 from app.services import templates as tpl
-
-
-@pytest.fixture()
-def client() -> TestClient:
-    app.dependency_overrides[get_current_user] = lambda: {
-        "id": 1,
-        "username": "tester",
-        "role": "user",
-    }
-    with TestClient(app) as c:
-        yield c
-    app.dependency_overrides.clear()
 
 
 def test_catalog_has_templates() -> None:
@@ -93,23 +79,23 @@ def test_fill_marks_missing_and_placeholder() -> None:
     assert "【待填写】" in result["markdown"]
 
 
-def test_unknown_template_404(client: TestClient) -> None:
-    resp = client.get("/api/templates/not_exist")
+def test_unknown_template_404(tool_client: TestClient) -> None:
+    resp = tool_client.get("/api/templates/not_exist")
     assert resp.status_code == 404
 
 
-def test_templates_api(client: TestClient) -> None:
-    lst = client.get("/api/templates")
+def test_templates_api(tool_client: TestClient) -> None:
+    lst = tool_client.get("/api/templates")
     assert lst.status_code == 200, lst.text
     body = lst.json()
     assert body["total"] >= 8
 
     tid = "lawyer_letter"
-    detail = client.get(f"/api/templates/{tid}")
+    detail = tool_client.get(f"/api/templates/{tid}")
     assert detail.status_code == 200
     assert len(detail.json()["fields"]) >= 3
 
-    filled = client.post(
+    filled = tool_client.post(
         f"/api/templates/{tid}",
         json={
             "fields": {

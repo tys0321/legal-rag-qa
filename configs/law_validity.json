@@ -1,0 +1,362 @@
+{
+  "中华人民共和国民法典": {
+    "id": "ff808081729d1efe01729d50b5c500bf",
+    "category": "法律",
+    "published": "2020-05-28",
+    "effective": "2021-01-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "728e2eb271e4c9bac9b95a9b1f1bf86ef3853da59c5f8020533e68aad359eff7"
+  },
+  "住房租赁条例": {
+    "id": "ff808181983198da01983f9ff1be5b2c",
+    "category": "行政法规",
+    "published": "2025-07-16",
+    "effective": "2025-09-15",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "5e9ddc31de2bfa35df7af84ac6db690b2b849c8285392ba7deaa51735d0315f1"
+  },
+  "中华人民共和国劳动合同法": {
+    "id": "2c909fdd678bf17901678bf74d7106b3",
+    "category": "法律",
+    "published": "2012-12-28",
+    "effective": "2013-07-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "ddbbe415fd4fa8483f88963e5eb6be9db834184dbef74d40546b6963422d12e3"
+  },
+  "中华人民共和国劳动法": {
+    "id": "ff8080816f135f46016f20f16ee11737",
+    "category": "法律",
+    "published": "2018-12-29",
+    "effective": "2018-12-29",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "068c0ede6a054c9a95fa9b64f8e15c3ae0b3297167e822e6ecc3f88d72e1560c"
+  },
+  "中华人民共和国劳动争议调解仲裁法": {
+    "id": "2c909fdd678bf17901678bf64f28039d",
+    "category": "法律",
+    "published": "2007-12-29",
+    "effective": "2008-05-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "8cf153da967a05a8617c035ca7544def9150d97ff04fd82c2e3d978f73dec6e9"
+  },
+  "工伤保险条例": {
+    "id": "ff8080816f3cbb3c016f40d5bc0f0659",
+    "category": "行政法规",
+    "published": "2010-12-20",
+    "effective": "2011-01-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "02fd232e283238cdd0e32310106aa74964e28a25af7f01e51201e6b3dd8ce41f"
+  },
+  "中华人民共和国消费者权益保护法": {
+    "id": "2c909fdd678bf17901678bf7670606ef",
+    "category": "法律",
+    "published": "2013-10-25",
+    "effective": "2014-03-15",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "5c7710dd4a3fdfb5363bb14582a1cc6d24e94f5d45bce28a8b93b9a7d1f26a35"
+  },
+  "中华人民共和国电子商务法": {
+    "id": "2c909fdd678bf17901678bf8af050b81",
+    "category": "法律",
+    "published": "2018-08-31",
+    "effective": "2019-01-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "12cb7c562bc49b2f0170f96ebc8e71bf47b6b9a1f93298bede44c8f92deb2b2b"
+  },
+  "中华人民共和国广告法": {
+    "id": "ff8081817ab231eb017abd6bd860052d",
+    "category": "法律",
+    "published": "2021-04-29",
+    "effective": "2021-04-29",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "e24568b87003f79b5539ff18e901e12189b9b3d1a409459046f8c8b7dfbfa6f9"
+  },
+  "中华人民共和国反家庭暴力法": {
+    "id": "2c909fdd678bf17901678bf7f9d60889",
+    "category": "法律",
+    "published": "2015-12-27",
+    "effective": "2016-03-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "d17e912ee953f1e028d3e248601b1441c6b894b5749c7eea2b6641e129fe1c53"
+  },
+  "中华人民共和国道路交通安全法": {
+    "id": "ff8081817ab231eb017abd617ef70519",
+    "category": "法律",
+    "published": "2021-04-29",
+    "effective": "2021-04-29",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "3fdf4685681a12df0210475f6a3822b631521653f7d0bc22f639d0407f332bfa"
+  },
+  "最高人民法院关于审理人身损害赔偿案件适用法律若干问题的解释": {
+    "id": "ff80818181d823c50181ffd1b39b5e54",
+    "category": "司法解释",
+    "published": "2022-04-24",
+    "effective": "2022-05-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "345401ac33c584be4ff0706a2ca0b50f70f921d1f4f1d3dd27cdc1c22b1fd7af"
+  },
+  "中华人民共和国行政诉讼法": {
+    "id": "2c909fdd678bf17901678bf858550a0f",
+    "category": "法律",
+    "published": "2017-06-27",
+    "effective": "2017-07-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "3309d017b95a41b4f003e1d5376e1e4bf5554bd969259c0be9158686d61aae51"
+  },
+  "中华人民共和国行政复议法": {
+    "id": "ff8081818a21e6c3018a508d491a0c98",
+    "category": "法律",
+    "published": "2023-09-01",
+    "effective": "2024-01-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "0014151f688cfc51a09c328f9fba4831715aabcdc07264d8acb62c002d9254d6"
+  },
+  "中华人民共和国政府信息公开条例": {
+    "id": "ff8080816f3e98bd016f41f2862e0211",
+    "category": "行政法规",
+    "published": "2019-04-03",
+    "effective": "2019-05-15",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "08ee0fd84c40cd91bf377d3992af7021a5c2b8c347a993e686e9fd14e8be3481"
+  },
+  "中华人民共和国行政强制法": {
+    "id": "2c909fdd678bf17901678bf72f7a0613",
+    "category": "法律",
+    "published": "2011-06-30",
+    "effective": "2012-01-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "fade5d234e0a3b9fa2c87c77981b18ede10948877a339f38f043d25f2deaac73"
+  },
+  "中华人民共和国社会保险法": {
+    "id": "ff8080816f135f46016f210989b9179a",
+    "category": "法律",
+    "published": "2018-12-29",
+    "effective": "2018-12-29",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "e595173a6cfec9d417c58c47661218e0226957eab7a57cca708e26e20806c732"
+  },
+  "中华人民共和国未成年人保护法": {
+    "id": "ff8081818f197cf001905e567af635a0",
+    "category": "法律",
+    "published": "2024-04-26",
+    "effective": "2024-04-26",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "bbc01ea4fe6859d9842153958160b3785acf7d76811ee6eef1fff3cd8fcafe48"
+  },
+  "中华人民共和国公司法": {
+    "id": "ff8081818c9108eb018cb6922f750c07",
+    "category": "法律",
+    "published": "2023-12-29",
+    "effective": "2024-07-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "20cf35bffaa8d47db831a19f724b5dd0b0afdadf139223d0b5f163aacf3ee80a"
+  },
+  "中华人民共和国民事诉讼法": {
+    "id": "ff8081818a21dc13018b425303b7086d",
+    "category": "法律",
+    "published": "2023-09-01",
+    "effective": "2024-01-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "c661a29883a51e4b0eb3695cdd260f3c3b46455466ec837ee625e378e59a80a9"
+  },
+  "中华人民共和国反电信网络诈骗法": {
+    "id": "ff80818182cf5c220182fd54401023d6",
+    "category": "法律",
+    "published": "2022-09-02",
+    "effective": "2022-12-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "7f877f44dac8d79988115df2930ac812ec35bd31d9260505433d6df2b8c92681"
+  },
+  "中华人民共和国个人信息保护法": {
+    "id": "ff8081817b6472a3017b656cc2040044",
+    "category": "法律",
+    "published": "2021-08-20",
+    "effective": "2021-11-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "9c5585f7a7bb06e5e2212812a972ae88c49c48ce360e3a3a0f9adc789fe0f538"
+  },
+  "中华人民共和国刑法": {
+    "id": "ff808181796a636a0179822a19640c92",
+    "category": "法律",
+    "published": "2020-12-26",
+    "effective": "2021-03-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "d7d116f822984a500a5a086dac9354d23f1a6e7a7eaacf1a879a488431986483"
+  },
+  "中华人民共和国著作权法": {
+    "id": "ff808081752b7d430175e4766bab1557",
+    "category": "法律",
+    "published": "2020-11-11",
+    "effective": "2021-06-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "50db7d292c8fd2e54de7102af81763f1a0844fc8d959efb0e1e90e04ce2ed74b"
+  },
+  "中华人民共和国专利法": {
+    "id": "ff808081752b7d430175e4651cbd1547",
+    "category": "法律",
+    "published": "2020-10-17",
+    "effective": "2021-06-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "35dd11cbefae231d77e8ea07f25d047a683d21bf7f8cff572071b9d555028ecd"
+  },
+  "北京市生活垃圾管理条例": {
+    "id": "ff80808177e75f88017857d1e40c7657",
+    "category": "地方法规",
+    "published": "2020-09-25",
+    "effective": "2020-09-25",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "b3b79263adaaf650b081616bda085197ac6b3bf2f30a77864ae2ece114e81144"
+  },
+  "住房公积金管理条例": {
+    "id": "ff8081819ff54a6401a01df735565134",
+    "category": "行政法规",
+    "published": "2026-08-10",
+    "effective": "2026-09-20",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "09505ef09e4675d7fc056515e3f81469224e6665511ec030c1633a7f80077c3b"
+  },
+  "中华人民共和国证券法": {
+    "id": "ff80808171e9e18101727e32b94d7de6",
+    "category": "法律",
+    "published": "2019-12-28",
+    "effective": "2020-03-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "53db3eb8b457f75e58859f1b4e13168c07f1e2cda28d1371324d58fa711775a3"
+  },
+  "中华人民共和国商标法": {
+    "id": "ff8080816f135f46016f217645451b35",
+    "category": "法律",
+    "published": "2019-04-23",
+    "effective": "2019-11-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "5c6fba08eafad03e7a1e3cd02ced5376a1d569c6034bb345b3738c026ad06177"
+  },
+  "上海市生活垃圾管理条例": {
+    "id": "2c90e5bb692e81550169b27b26176aeb",
+    "category": "地方法规",
+    "published": "2019-01-31",
+    "effective": "2019-07-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "c22a547e103f6fcb7cf80bf3680443b4740b81d91f041cc0891f5486af71f2cb"
+  },
+  "中华人民共和国刑事诉讼法": {
+    "id": "ff8080816f135f46016f1d1b81b01351",
+    "category": "法律",
+    "published": "2018-10-26",
+    "effective": "2018-10-26",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "226a2a3e9a8478d5ea079134e21b13d2b776e6e714eafdc6d1278722a5ac2b74"
+  },
+  "中华人民共和国保险法": {
+    "id": "2c909fdd678bf17901678bf7c4060811",
+    "category": "法律",
+    "published": "2015-04-24",
+    "effective": "2015-04-24",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "63140cd01c9bfccd7f81e9486075bb58d2983b7f49e6be8a20e7b1c9a092e92b"
+  },
+  "中华人民共和国税收征收管理法": {
+    "id": "2c909fdd678bf17901678bf78cff0785",
+    "category": "法律",
+    "published": "2015-04-24",
+    "effective": "2015-04-24",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "76692813e5960dbda8588b46bab25c2ce446817c5ee6c76b929646311ad6deef"
+  },
+  "中华人民共和国国家赔偿法": {
+    "id": "2c909fdd678bf17901678bf74c26069f",
+    "category": "法律",
+    "published": "2012-10-26",
+    "effective": "2013-01-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "fd3951d79ed8a4f69081774a9ba732892fb3f8a175c122e81ee06f2bcaf0fc37"
+  },
+  "中华人民共和国企业破产法": {
+    "id": "2c909fdd678bf17901678bf63c7c0343",
+    "category": "法律",
+    "published": "2006-08-27",
+    "effective": "2007-06-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "e52846a0d230c42ba22cf0e0f834cd115d7ed9a55f701b59c8a67993bd9d1049"
+  },
+  "中华人民共和国生态环境法典": {
+    "id": "96630961659b4d87a65b7b1c595097fa",
+    "category": "法律",
+    "published": "2026-03-12",
+    "effective": "2026-08-15",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "3406aed023cd603beda96cc11d3b2ff77abeb76d509ae1221ce65d5b43caa059"
+  },
+  "中华人民共和国道路运输条例": {
+    "id": "ff8081819ff54ab801a0ae6d55d22b6e",
+    "category": "行政法规",
+    "published": "2026-01-30",
+    "effective": "2026-03-20",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "1ce03826c2eec2e111c5a82ea1dd89aa8ec7e90d7d21417040cd441ba8c9a4ec"
+  },
+  "中华人民共和国食品安全法": {
+    "id": "7b5a76d0461745a08d3f964916b87ef3",
+    "category": "法律",
+    "published": "2025-09-12",
+    "effective": "2025-12-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "998a67f8af85c31de26d64320cf4c7730385d688a490da6e1b4f502e09d3273d"
+  },
+  "中华人民共和国治安管理处罚法": {
+    "id": "ff80818197af9ccc0197b159c38a0408",
+    "category": "法律",
+    "published": "2025-06-27",
+    "effective": "2026-01-01",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "36f0c5ba93160f703d114d4cb3668cd2750230b75eb282fec48bd4a45f9b4e16"
+  },
+  "中华人民共和国反不正当竞争法": {
+    "id": "ff808181971552b40197b1016efc5437",
+    "category": "法律",
+    "published": "2025-06-27",
+    "effective": "2025-10-15",
+    "status": "有效",
+    "checked_on": "2026-12-22",
+    "sha256": "c368fd3c3e162d29efc0769f2e6ef12f7487c4b47fd970f6b9f6a00f3e896164"
+  }
+}

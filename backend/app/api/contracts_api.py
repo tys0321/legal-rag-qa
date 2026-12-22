@@ -40,8 +40,10 @@ def contract_review(
         user["id"],
         user["username"],
         "contract_review",
-        f"title={req.title[:40]} len={len(req.text)} findings={len(result.get('findings') or [])}",
+        f"status={result.get('status')} len={len(req.text)} findings={len(result.get('findings') or [])}",
     )
+    if result.get("blocked") or result.get("status") != "active":
+        return ContractReviewOut(**result)
     rid = save_record(
         int(user["id"]),
         "contract",

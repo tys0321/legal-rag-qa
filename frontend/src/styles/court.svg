@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 440 270" fill="none">
+  <defs>
+    <linearGradient id="stone">
+      <stop stop-color="#f6d7a3"/><stop offset=".24" stop-color="#dab67d"/><stop offset=".58" stop-color="#997d58"/><stop offset=".62" stop-color="#5f5f58"/><stop offset="1" stop-color="#344659"/>
+    </linearGradient>
+    <linearGradient id="cornice" x2=".25" y2="1">
+      <stop stop-color="#ffe5b4"/><stop offset="1" stop-color="#a5865b"/>
+    </linearGradient>
+    <pattern id="carving" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path stroke="#d3b27c" stroke-width="1.5" d="M0 0h6v6H2V3h2"/>
+    </pattern>
+    <pattern id="etch" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path stroke="#fddea5" opacity=".38" d="m0 4 4-4"/>
+    </pattern>
+    <g id="pillar" stroke-linejoin="round" stroke-width="1.2">
+      <path fill="url(#stone)" stroke="#bfa16a" d="M-11 2h22l2 111h-26Z"/>
+      <path d="m-8 7-1 99M-4 7l-.5 99M0 7v99M4 7l.5 99M8 7l1 99" stroke="#1c2c3d" opacity=".75" stroke-width="2"/>
+      <path d="M-17 0h34v5h-34Zm2 6h30l-4 6h-22Zm3 8h24M-13 106h26l2 4h-30Zm-4 5h34v5h-34Z" fill="url(#cornice)" stroke="#d3b481"/>
+    </g>
+    <g id="wing">
+      <path d="M0 116h80v142H0" fill="#172e46" stroke="#aa926f"/>
+      <path d="M0 121h80m-80 7h80m-80 12h80M0 223h80" stroke="#bca179" stroke-width="3"/>
+      <use xlink:href="#pillar" transform="translate(19 144) scale(.7)"/>
+      <use xlink:href="#pillar" transform="translate(52 144) scale(.7)"/>
+    </g>
+  </defs>
+  <g stroke="#edcc92" stroke-width="1" opacity=".5">
+    <circle cx="220" cy="177" r="169"/><circle cx="220" cy="177" r="159" stroke-dasharray="1 5" stroke-width="5"/>
+    <circle cx="220" cy="177" r="149"/>
+    <path d="M0 103h440M0 97h440M220 0v52" opacity=".55"/>
+  </g>
+  <g fill="#f0cb8c"><path d="m76 61 3 9 9 3-9 3-3 9-3-9-9-3 9-3zM348 33l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></g>
+  <use xlink:href="#wing"/><use xlink:href="#wing" transform="translate(440) scale(-1 1)"/>
+  <path d="M69 92h302v150H69z" fill="#10243b"/>
+  <path d="M69 92h302v150H69z" fill="url(#etch)" opacity=".37"/>
+  <path d="M55 85 220 25l165 60v8H55Z" fill="#20354a" stroke="url(#cornice)" stroke-width="4"/>
+  <path d="m79 84 141-50 141 50Z" stroke="#e0ba7b" stroke-width="2" fill="url(#etch)"/>
+  <path d="M220 40 110 80h220Z" fill="#162d47"/>
+  <g stroke="#f6d99d" stroke-width="2" stroke-linejoin="round">
+    <path d="M220 44v32m-10 0h20m-34-20 24-6 24 6m-42-1-10 13h20l-10-13Zm36 0-10 13h20l-10-13Z"/>
+    <path d="M192 68q10 10 20 0m16 0q10 10 20 0" fill="#f6d99d"/>
+  </g>
+  <path d="M59 96h322v6H59Zm6 17h310v5H65Z" fill="url(#cornice)"/>
+  <path d="M65 104h310v8H65Z" fill="url(#carving)"/>
+  <path d="M194 234v-61a26 26 0 0 1 52 0v61m-46 0v-61a20 20 0 0 1 40 0v61m-20-81v81m-20-60h40" stroke="#ae9068" stroke-width="2"/>
+  <g transform="translate(0 120)">
+    <use xlink:href="#pillar" x="85"/><use xlink:href="#pillar" x="137"/><use xlink:href="#pillar" x="189"/>
+    <use xlink:href="#pillar" x="251"/><use xlink:href="#pillar" x="303"/><use xlink:href="#pillar" x="355"/>
+  </g>
+  <path d="M60 240h320m-330 8h340m-350 8h360m-370 8h380" stroke="url(#cornice)" stroke-width="5"/>
+</svg>

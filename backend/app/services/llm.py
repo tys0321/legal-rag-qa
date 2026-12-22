@@ -18,6 +18,7 @@ def chat(
     temperature: float = 0.3,
     max_tokens: int = 1200,
     timeout: float = 90.0,
+    *, json_object: bool = False,
 ) -> str:
     """调用 DeepSeek chat 模型，返回回复文本。"""
     if not settings.deepseek_api_key:
@@ -29,5 +30,6 @@ def chat(
         temperature=temperature,
         max_tokens=max_tokens,
         timeout=timeout,
+        **({"response_format": {"type": "json_object"}} if json_object else {}),
     )
     return (resp.choices[0].message.content or "").strip()

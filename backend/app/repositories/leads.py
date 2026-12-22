@@ -5,6 +5,7 @@ import json
 import re
 from typing import Any
 
+from app.core.errors import AppError
 from app.repositories import database as db
 from app.repositories import firms as firm_repo
 from app.repositories import lawyers as lawyer_repo
@@ -13,7 +14,6 @@ VALID_STATUS = {"draft", "open", "claimed", "in_contact", "closed", "cancelled"}
 
 # 允许的状态迁移（含发布方取消、认领后推进）
 _TRANSITIONS: dict[str, set[str]] = {
-    "draft": {"open", "cancelled"},
     "open": {"claimed", "cancelled"},
     "claimed": {"in_contact", "closed", "cancelled"},
     "in_contact": {"closed", "cancelled"},
@@ -51,6 +51,13 @@ def mask_contact(raw: str) -> str:
     if len(s) <= 4:
         return "*" * len(s)
     return f"{s[:2]}****{s[-2:]}"
+
+
+def mask_personal_numbers(text: str) -> str:
+    """自由文本入库前遮盖连续或分组书写的身份证号和手机号。"""
+    text = re.sub(r"(?<!\d)\d{6}[ -]?\d{8}[ -]?\d{3}[\dxX](?!\d)", "【证件号已隐藏】", text)
+    text = re.sub(r"(?<!\d)\d{6}[ -]?\d{6}[ -]?\d{3}(?!\d)", "【证件号已隐藏】", text)
+    return re.sub(r"(?<!\d)1[3-9]\d[ -]?\d{4}[ -]?\d{4}(?!\d)", "【手机号已隐藏】", text)
 
 
 def make_virtual_number(lead_id: int) -> str:
@@ -97,6 +104,27 @@ def get_lead(lead_id: int) -> dict | None:
     return _row_to_lead(row) if row else None
 
 
+def _lead_fields(
+    title: str, summary: str, scene: str, region: str, contact: str,
+    allow_push: bool, firm_visible: bool, publish: bool,
+) -> tuple[str, str, str, str, str, int, str, int]:
+    """新建、改稿、发布使用同一套脱敏与授权规则。"""
+    scene = scene.strip()
+    if (scene or publish is True) and scene not in _active_scene_ids():
+        raise AppError("请选择已开放的咨询类别")
+    content = (
+        scene,
+        mask_personal_numbers(region.strip()),
+        mask_personal_numbers(title.strip()),
+        mask_personal_numbers(summary.strip()),
+    )
+    if publish is not True:
+        return (*content, "draft", 0, "", 0)
+    if not contact.strip():
+        raise AppError("发布时请重新填写联系方式")
+    return (*content, "open", int(firm_visible), mask_contact(contact), int(allow_push))
+
+
 def create_lead(
     user_id: int,
     *,
@@ -104,42 +132,86 @@ def create_lead(
     summary: str,
     scene: str,
     region: str,
-    contact: str,
-    allow_push: bool = True,
+    contact: str = "",
+    allow_push: bool = False,
     firm_visible: bool = False,
-    publish: bool = True,
+    publish: bool = False,
 ) -> dict:
-    scene = scene.strip()
-    active = _active_scene_ids()
-    if scene not in active:
-        raise ValueError(f"场景须为已开放 MVP 场景之一: {', '.join(sorted(active))}")
-    status = "open" if publish else "draft"
-    masked = mask_contact(contact)
+    fields = _lead_fields(title, summary, scene, region, contact, allow_push, firm_visible, publish)
     cur = db.execute(
         """
         INSERT INTO leads
         (user_id, scene, region, title, summary, status, firm_visible, contact_masked, allow_push)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
-        (
-            user_id,
-            scene,
-            region.strip(),
-            title.strip(),
-            summary.strip(),
-            status,
-            1 if firm_visible else 0,
-            masked,
-            1 if allow_push else 0,
-        ),
+        (user_id, *fields),
     )
     lead_id = int(cur.lastrowid)
+    status = "open" if publish is True else "draft"
     add_event(lead_id, user_id, "created", f"status={status}")
     if status == "open":
         add_event(lead_id, user_id, "published", "案源进入广场")
     lead = get_lead(lead_id)
     assert lead is not None
     return lead
+
+
+def _owned_draft(lead_id: int, user_id: int) -> dict:
+    lead = get_lead(lead_id)
+    if not lead:
+        raise AppError("草稿不存在", 404)
+    if lead["user_id"] != user_id:
+        raise AppError("只能操作自己的草稿", 403)
+    if lead["status"] != "draft" or lead["claimed_by"] is not None:
+        raise AppError("咨询已不在草稿箱，请刷新后查看", 409)
+    return lead
+
+
+def update_draft(
+    lead_id: int,
+    user_id: int,
+    *,
+    title: str,
+    summary: str,
+    scene: str,
+    region: str,
+    contact: str = "",
+    allow_push: bool = False,
+    firm_visible: bool = False,
+    publish: bool = False,
+) -> dict:
+    _owned_draft(lead_id, user_id)
+    fields = _lead_fields(title, summary, scene, region, contact, allow_push, firm_visible, publish)
+    # 更新内容、授权和公开状态必须在同一条 SQL 内完成，只有成功转换状态的请求能记录发布。
+    cur = db.execute(
+        """
+        UPDATE leads
+        SET scene = ?, region = ?, title = ?, summary = ?, status = ?,
+            firm_visible = ?, contact_masked = ?, allow_push = ?, updated_at = NOW()
+        WHERE id = ? AND user_id = ? AND status = 'draft' AND claimed_by IS NULL
+        """,
+        (*fields, lead_id, user_id),
+    )
+    if publish is not True:
+        # MySQL 在同一秒内重复保存相同内容时，受影响行数可能为零。
+        return _owned_draft(lead_id, user_id)
+    if cur.rowcount != 1:
+        raise AppError("草稿状态已变化，请刷新后核对发布结果", 409)
+    add_event(lead_id, user_id, "published", "案源进入广场")
+    lead = get_lead(lead_id)
+    assert lead is not None
+    return lead
+
+
+def delete_draft(lead_id: int, user_id: int) -> None:
+    _owned_draft(lead_id, user_id)
+    # lead_events 通过外键 ON DELETE CASCADE 同步清除。
+    cur = db.execute(
+        "DELETE FROM leads WHERE id = ? AND user_id = ? AND status = 'draft' AND claimed_by IS NULL",
+        (lead_id, user_id),
+    )
+    if cur.rowcount != 1:
+        raise AppError("草稿状态已变化，请刷新后重试", 409)
 
 
 def match_score(lead: dict, specialties: list[str], lawyer_region: str) -> float:
@@ -226,7 +298,7 @@ def list_open_plaza(
         clauses.append("region LIKE ?")
         params.append(f"%{region.strip()}%")
     rows = db.query(
-        f"SELECT * FROM leads WHERE {' AND '.join(clauses)} ORDER BY id DESC",
+        f"SELECT scene, region FROM leads WHERE {' AND '.join(clauses)} ORDER BY id DESC",
         tuple(params),
     )
     specs = viewer_specialties or []
@@ -320,13 +392,17 @@ def set_status(lead_id: int, actor_id: int, new_status: str, *, as_admin: bool =
     if not lead:
         raise LookupError("案源不存在")
     old = lead["status"]
+    if not as_admin and actor_id not in {lead["user_id"], lead.get("claimed_by")}:
+        raise PermissionError("无权修改该案源")
+    if "draft" in {old, new_status}:
+        raise ValueError("请通过草稿箱编辑、发布或删除草稿")
     if old == new_status:
         return lead
     allowed = _TRANSITIONS.get(old, set())
     if new_status not in allowed and not as_admin:
         raise ValueError(f"不允许从 {old} 转到 {new_status}")
 
-    # 权限：发布者可取消/发布；认领律师可推进；管理员任意（as_admin）
+    # 发布者可取消，认领律师可推进，管理员可调整已发布咨询状态。
     is_owner = lead["user_id"] == actor_id
     is_claimer = lead.get("claimed_by") == actor_id
     if not as_admin:
@@ -339,10 +415,12 @@ def set_status(lead_id: int, actor_id: int, new_status: str, *, as_admin: bool =
         if new_status == "claimed":
             raise ValueError("请使用认领接口 /claim")
 
-    db.execute(
-        "UPDATE leads SET status = ?, updated_at = NOW() WHERE id = ?",
-        (new_status, lead_id),
+    cur = db.execute(
+        "UPDATE leads SET status = ?, updated_at = NOW() WHERE id = ? AND status = ?",
+        (new_status, lead_id, old),
     )
+    if cur.rowcount != 1:
+        raise ValueError("案源状态已变化，请刷新后重试")
     add_event(lead_id, actor_id, "status", f"{old}->{new_status}")
     updated = get_lead(lead_id)
     assert updated is not None
@@ -377,11 +455,8 @@ def can_view_lead(user: dict, lead: dict) -> bool:
         return True
     if lead.get("claimed_by") == uid:
         return True
-    # 开放案源：律师端可读（含 pending 只读）
-    if lead["status"] == "open":
-        return True
     # 所内可见：认领律师与查看者同所，且 firm_visible
     if lead.get("firm_visible") and lead.get("claimed_by"):
         if firm_repo.same_firm(uid, int(lead["claimed_by"])):
             return True
-    return False
+    return lead["status"] == "open" and lawyer_repo.can_use_lawyer_write(uid)

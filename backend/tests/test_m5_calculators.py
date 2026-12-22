@@ -1,24 +1,9 @@
 """M5.3：法律计算器 ×5。"""
 from __future__ import annotations
 
-import pytest
 from fastapi.testclient import TestClient
 
-from app.core.auth import get_current_user
-from app.main import app
 from app.services import calculators as calc
-
-
-@pytest.fixture()
-def client() -> TestClient:
-    app.dependency_overrides[get_current_user] = lambda: {
-        "id": 1,
-        "username": "tester",
-        "role": "user",
-    }
-    with TestClient(app) as c:
-        yield c
-    app.dependency_overrides.clear()
 
 
 def test_catalog_has_calculators() -> None:
@@ -89,19 +74,19 @@ def test_traffic_and_overtime() -> None:
     assert abs(o["total"] - 300.0) < 0.05
 
 
-def test_api(client: TestClient) -> None:
-    lst = client.get("/api/calculators")
+def test_api(tool_client: TestClient) -> None:
+    lst = tool_client.get("/api/calculators")
     assert lst.status_code == 200
     assert lst.json()["total"] >= 5
 
-    detail = client.get("/api/calculators/litigation_fee")
+    detail = tool_client.get("/api/calculators/litigation_fee")
     assert detail.status_code == 200
     assert len(detail.json()["fields"]) >= 1
 
-    bad = client.post("/api/calculators/litigation_fee", json={"inputs": {}})
+    bad = tool_client.post("/api/calculators/litigation_fee", json={"inputs": {}})
     assert bad.status_code == 400
 
-    ok = client.post("/api/calculators/litigation_fee", json={"inputs": {"amount": 8000}})
+    ok = tool_client.post("/api/calculators/litigation_fee", json={"inputs": {"amount": 8000}})
     assert ok.status_code == 200
     body = ok.json()
     assert body["total"] == 50

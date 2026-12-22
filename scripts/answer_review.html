@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>法律回答复核 · 独立标注</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:system-ui,"Microsoft YaHei",sans-serif;color:#172f35;background:#f3f3ee;line-height:1.65}
+body,h1,h2,h3,p,blockquote{margin:0}
+header{background:#12383b;color:white;border-bottom:3px solid #b4965d}
+main,.bar,nav{max-width:1040px;margin:auto;padding:24px}
+.bar,nav,.flow{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h1,h2,blockquote{font-family:"Songti SC","SimSun",serif}
+h1{font-size:24px;letter-spacing:.05em}h2{font-size:22px;line-height:1.55;margin:6px 0 16px}
+h3{font-size:16px}small,label,.hint{font-size:14px;color:#4f6466}
+header small{color:#e4c894;letter-spacing:.12em}
+button,input,select,textarea{font:inherit;border-radius:6px;border:1px solid #bbc8c4;background:white;color:#163f42;padding:8px 12px;max-width:100%}
+button{cursor:pointer;font-weight:600}button:disabled{opacity:.45;cursor:default}
+.primary{background:#145450;color:white;border-color:#145450}
+input{width:148px}select,textarea{display:block;width:100%;margin-top:5px;min-height:44px}
+textarea{resize:vertical}select:valid{background:#eff8f2;border-color:#92b9ac}
+:focus-visible{outline:3px solid #b58130;outline-offset:2px}
+article,.case{background:white;margin-top:16px;padding:24px;border:1px solid #dce1dc;border-radius:10px}
+blockquote{font-size:20px;font-weight:bold;overflow-wrap:anywhere;margin:8px 0 16px}
+.evidence{background:#f7f6f0;border-left:3px solid #b1945e;margin:18px 0 12px;padding:14px 18px;overflow-wrap:anywhere}
+.evidence p{white-space:pre-wrap;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+h2,.case p{overflow-wrap:anywhere}
+nav{padding-top:0}footer{background:#fff;border-top:1px solid #dce1dc}
+footer nav{padding:18px 24px}progress{width:100%;accent-color:#216760;height:10px}
+#position{font-variant-numeric:tabular-nums;color:#82602b}
+#notice{color:#9b4116}#reviewer{color:#153939}
+@media(max-width:650px){main,.bar,nav,footer nav{padding:16px}.grid{grid-template-columns:1fr;gap:8px}article,.case{padding:16px}h1{font-size:21px}h2,blockquote{font-size:18px}.evidence{padding:12px}select,input,textarea,button{font-size:16px}}
+</style></head>
+<body>
+<header><div class="bar"><div><small>独立标注　/　仅在本机处理</small><h1>法律回答复核</h1></div>
+<div>审核代号　<input id="reviewer" aria-label="审核代号" placeholder="例如 A07" maxlength="40" required></div></div></header>
+<main>
+<div class="flow"><strong id="position"></strong><span class="hint" id="progress"></span></div>
+<progress id="meter"></progress>
+<p class="hint">先看问题与完整回答，再逐句核对。仅凭检索片段无法确认版本时，请查阅权威原文或选择“无法确认”。</p>
+<div id="pages"></div>
+<p role="status" id="notice"></p>
+</main>
+<footer><nav>
+<div class="flow"><button id="previous">上一题</button><button id="next">下一题</button></div>
+<button class="primary" id="export">导出标注</button>
+<p class="hint">关闭页面前请保存进度。导出的文件仅含批次、代号和标注。<button id="draft">保存进度</button> <button id="restore">载入进度</button><input type="file" hidden accept=".json" id="file"></p>
+</nav></footer>
+<script id="data" type="application/json">__REVIEW_DATA__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const batch = JSON.parse($("data").textContent);
+const controls = new Map();
+const words = {answer:"已作实质回答",appropriate_refusal:"合理拒答或追问",unnecessary_refusal:"可回答但拒答",unclear:"无法确认",
+  covered:"法律判断均有引用",missing:"存在缺少引用的判断",neutral:"事实、建议或非法律判断",yes:"是",no:"否"};
+function add(parent,tag,text="",cls=""){
+  const el=document.createElement(tag);
+  el.textContent=text;
+  if(cls) el.className=cls;
+  parent.append(el);
+  return el;
+}
+function choice(parent,key,caption,kind,refs=true){
+  const label=add(parent,"label",caption);
+  const input=add(label,"select");
+  input.required=true;
+  input.add(new Option("请选择",""));
+  for(const value of batch.choices[kind]){
+    if(!refs && value==="covered") continue;
+    input.add(new Option(words[value],value));
+  }
+  controls.set(key,input);
+}
+const pages=batch.cases.map((item,i)=>{
+  const key="q"+i;
+  const page=add($("pages"),"section");
+  const box=add(page,"div","","case");
+  add(box,"small","问题");
+  add(box,"h2",item.question);
+  add(box,"small","完整回答");
+  for(const line of item.sentences) add(box,"p",line.text);
+  add(box,"hr").style.cssText="border:0;border-top:1px solid #dde3de;margin:16px 0";
+  choice(box,key,"回应方式","response");
+  item.sentences.forEach((line,j)=>{
+    const prefix=key+".s"+j;
+    const card=add(page,"article");
+    add(card,"small","第 "+(j+1)+" 句");
+    add(card,"blockquote",line.text);
+    choice(card,prefix,"判断是否标注依据","claim",line.refs.length>0);
+    line.refs.forEach((n,k)=>{
+      const src=item.sources[n-1];
+      const evidence=add(card,"div","","evidence");
+      add(evidence,"h3","["+n+"] "+(src ? src.title+"　"+src.article : "引用编号越界"));
+      if(src){
+        add(evidence,"p",src.text);
+        add(evidence,"small",(src.effective_status||"未注明效力")+"　"+src.effective_detail);
+      }
+      const grid=add(card,"div","","grid");
+      for(const [field,caption] of Object.entries({support:"原文支持判断",version:"版本适用",conditions:"事实符合适用条件"})){
+        choice(grid,prefix+".r"+k+"."+field,caption,field);
+      }
+    });
+  });
+  const note=add(add(add(page,"div","","case"),"label","审核依据与疑点"),"textarea");
+  note.rows=3;
+  note.placeholder="记录核对的原文、版本日期、适用条件或拒答理由。多条引用请注明编号。";
+  note.required=true;
+  controls.set(key+".note",note);
+  return page;
+});
+let current=0,dirty=false;
+function refresh(){
+  const done=[...controls.values()].filter(el=>el.value.trim()).length;
+  $("progress").textContent="已标注 "+done+" / "+controls.size+" 项";
+  $("meter").max=controls.size;
+  $("meter").value=done;
+}
+function show(n){
+  current=n;
+  pages.forEach((page,i)=>page.hidden=i!==n);
+  $("position").textContent="第 "+(n+1)+" 题　/　共 "+pages.length+" 题";
+  $("previous").disabled=!n;
+  $("next").disabled=n===pages.length-1;
+  $("notice").textContent="";
+  scrollTo(0,0);
+  refresh();
+}
+function download(draft){
+  const reviewer=$("reviewer").value.trim();
+  if(!reviewer){$("reviewer").focus();$("reviewer").value="";$("reviewer").reportValidity();return}
+  const marks={};
+  for(const [key,el] of controls){
+    marks[key]=el.value.trim();
+    if(!draft && !marks[key]){
+      show(Number(key.split(".")[0].slice(1)));
+      el.value=""; el.focus(); el.reportValidity();return;
+    }
+  }
+  const data=JSON.stringify({batch:batch.batch,reviewer,marks},null,2);
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));
+  link.download=(draft?"draft-":"review-")+batch.batch.slice(0,8)+"-"+reviewer+".json";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+  dirty=false;
+  $("notice").textContent="已请求下载，请确认文件已保存。";
+}
+$("previous").onclick=()=>show(current-1);
+$("next").onclick=()=>show(current+1);
+$("export").onclick=()=>download(false);
+$("draft").onclick=()=>download(true);
+$("restore").onclick=()=>{if(!dirty||confirm("载入后会替换本页未保存的标注，继续吗？")) $("file").click()};
+$("file").onchange=async event=>{
+  const file=event.target.files[0];
+  if(!file)return;
+  try{
+    const data=JSON.parse(await file.text());
+    if(data.batch!==batch.batch||typeof data.reviewer!=="string") throw Error();
+    for(const [key,el] of controls){
+      const value=data.marks[key];
+      if(typeof value!=="string"||(el.options&&![...el.options].some(o=>o.value===value))) throw Error();
+    }
+    $("reviewer").value=data.reviewer;
+    for(const [key,el] of controls) el.value=data.marks[key];
+    dirty=false;
+    const pending=pages.findIndex(page=>page.querySelector(":invalid"));
+    show(pending<0?0:pending);
+  }catch{$("notice").textContent="载入失败，请选择本批次的标注文件。"}
+  event.target.value="";
+};
+document.addEventListener("input",e=>{if(e.target!==$("file")){dirty=true;refresh()}});
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=true}});
+show(0);
+</script></body></html>

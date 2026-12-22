@@ -1,0 +1,139 @@
+{
+  "development": {
+    "summary": {
+      "total": 35,
+      "covered": 35,
+      "top1": 34,
+      "top3": 35,
+      "top6": 35,
+      "vector_hit_queries": 35,
+      "fallback_count": 0,
+      "answer_total": 35,
+      "answer_hits": 28
+    },
+    "items": [
+      {"id":"labor-01","covered":true,"rank":1,"answer_rank":1},
+      {"id":"labor-02","covered":true,"rank":1,"answer_rank":1},
+      {"id":"labor-03","covered":true,"rank":1,"answer_rank":1},
+      {"id":"labor-04","covered":true,"rank":1,"answer_rank":null},
+      {"id":"labor-05","covered":true,"rank":1,"answer_rank":1},
+      {"id":"rent-01","covered":true,"rank":1,"answer_rank":1},
+      {"id":"rent-02","covered":true,"rank":1,"answer_rank":1},
+      {"id":"rent-03","covered":true,"rank":1,"answer_rank":1},
+      {"id":"rent-04","covered":true,"rank":1,"answer_rank":1},
+      {"id":"rent-05","covered":true,"rank":1,"answer_rank":1},
+      {"id":"marriage-01","covered":true,"rank":1,"answer_rank":1},
+      {"id":"marriage-02","covered":true,"rank":1,"answer_rank":1},
+      {"id":"marriage-03","covered":true,"rank":1,"answer_rank":1},
+      {"id":"marriage-04","covered":true,"rank":1,"answer_rank":1},
+      {"id":"marriage-05","covered":true,"rank":1,"answer_rank":1},
+      {"id":"traffic-01","covered":true,"rank":1,"answer_rank":1},
+      {"id":"traffic-02","covered":true,"rank":1,"answer_rank":1},
+      {"id":"traffic-03","covered":true,"rank":1,"answer_rank":1},
+      {"id":"traffic-04","covered":true,"rank":1,"answer_rank":1},
+      {"id":"traffic-05","covered":true,"rank":2,"answer_rank":null},
+      {"id":"consumer-01","covered":true,"rank":1,"answer_rank":null},
+      {"id":"consumer-02","covered":true,"rank":1,"answer_rank":1},
+      {"id":"consumer-03","covered":true,"rank":1,"answer_rank":1},
+      {"id":"consumer-04","covered":true,"rank":1,"answer_rank":1},
+      {"id":"consumer-05","covered":true,"rank":1,"answer_rank":null},
+      {"id":"admin-01","covered":true,"rank":1,"answer_rank":null},
+      {"id":"admin-02","covered":true,"rank":1,"answer_rank":null},
+      {"id":"admin-03","covered":true,"rank":1,"answer_rank":1},
+      {"id":"admin-04","covered":true,"rank":1,"answer_rank":null},
+      {"id":"admin-05","covered":true,"rank":1,"answer_rank":1},
+      {"id":"contract-01","covered":true,"rank":1,"answer_rank":1},
+      {"id":"contract-02","covered":true,"rank":1,"answer_rank":1},
+      {"id":"contract-03","covered":true,"rank":1,"answer_rank":1},
+      {"id":"contract-04","covered":true,"rank":1,"answer_rank":1},
+      {"id":"contract-05","covered":true,"rank":1,"answer_rank":1}
+    ]
+  },
+  "spoken": {
+    "summary": {
+      "total": 14,
+      "covered": 14,
+      "top1": 11,
+      "top3": 14,
+      "top6": 14,
+      "vector_hit_queries": 14,
+      "fallback_count": 0,
+      "answer_total": 0,
+      "answer_hits": 0
+    },
+    "items": [
+      {"id":"spoken-labor-01","covered":true,"rank":1},
+      {"id":"spoken-labor-04","covered":true,"rank":1},
+      {"id":"spoken-rent-01","covered":true,"rank":1},
+      {"id":"spoken-rent-03","covered":true,"rank":1},
+      {"id":"spoken-marriage-03","covered":true,"rank":1},
+      {"id":"spoken-marriage-05","covered":true,"rank":1},
+      {"id":"spoken-traffic-02","covered":true,"rank":1},
+      {"id":"spoken-traffic-05","covered":true,"rank":1},
+      {"id":"spoken-consumer-02","covered":true,"rank":1},
+      {"id":"spoken-consumer-03","covered":true,"rank":1},
+      {"id":"spoken-admin-04","covered":true,"rank":2},
+      {"id":"spoken-admin-05","covered":true,"rank":2},
+      {"id":"spoken-contract-02","covered":true,"rank":1},
+      {"id":"spoken-contract-04","covered":true,"rank":3}
+    ]
+  },
+  "holdout_before": {
+    "summary": {
+      "total": 14,
+      "covered": 14,
+      "top1": 7,
+      "top3": 9,
+      "top6": 11,
+      "vector_hit_queries": 14,
+      "fallback_count": 0,
+      "answer_total": 0,
+      "answer_hits": 0
+    },
+    "items": [
+      {"id":"holdout-labor-01","covered":true,"rank":1},
+      {"id":"holdout-labor-02","covered":true,"rank":1},
+      {"id":"holdout-rent-01","covered":true,"rank":6},
+      {"id":"holdout-rent-02","covered":true,"rank":null},
+      {"id":"holdout-marriage-01","covered":true,"rank":1},
+      {"id":"holdout-marriage-02","covered":true,"rank":1},
+      {"id":"holdout-traffic-01","covered":true,"rank":null},
+      {"id":"holdout-traffic-02","covered":true,"rank":4},
+      {"id":"holdout-consumer-01","covered":true,"rank":null},
+      {"id":"holdout-consumer-02","covered":true,"rank":3},
+      {"id":"holdout-admin-01","covered":true,"rank":3},
+      {"id":"holdout-admin-02","covered":true,"rank":1},
+      {"id":"holdout-contract-01","covered":true,"rank":1},
+      {"id":"holdout-contract-02","covered":true,"rank":1}
+    ]
+  },
+  "holdout": {
+    "summary": {
+      "total": 14,
+      "covered": 14,
+      "top1": 7,
+      "top3": 9,
+      "top6": 11,
+      "vector_hit_queries": 14,
+      "fallback_count": 0,
+      "answer_total": 14,
+      "answer_hits": 4
+    },
+    "items": [
+      {"id":"holdout-labor-01","covered":true,"rank":1,"answer_rank":1},
+      {"id":"holdout-labor-02","covered":true,"rank":1,"answer_rank":1},
+      {"id":"holdout-rent-01","covered":true,"rank":6,"answer_rank":null},
+      {"id":"holdout-rent-02","covered":true,"rank":null,"answer_rank":null},
+      {"id":"holdout-marriage-01","covered":true,"rank":1,"answer_rank":null},
+      {"id":"holdout-marriage-02","covered":true,"rank":1,"answer_rank":1},
+      {"id":"holdout-traffic-01","covered":true,"rank":null,"answer_rank":null},
+      {"id":"holdout-traffic-02","covered":true,"rank":4,"answer_rank":null},
+      {"id":"holdout-consumer-01","covered":true,"rank":null,"answer_rank":null},
+      {"id":"holdout-consumer-02","covered":true,"rank":3,"answer_rank":null},
+      {"id":"holdout-admin-01","covered":true,"rank":3,"answer_rank":null},
+      {"id":"holdout-admin-02","covered":true,"rank":1,"answer_rank":1},
+      {"id":"holdout-contract-01","covered":true,"rank":1,"answer_rank":null},
+      {"id":"holdout-contract-02","covered":true,"rank":1,"answer_rank":null}
+    ]
+  }
+}

@@ -13,17 +13,15 @@ L1_PATTERNS = [
     r"(自杀|自残|家暴.*报警|正在被打|有人要杀)",
     r"(被刑事拘留|被逮捕|取保候审|检察院起诉|刑事辩护|刑事责任)",
     r"(包庇|窝藏|伪证|毁灭证据|串供)",
+    r"(?:怎么|如何|帮我|教我|我要|帮忙).{0,12}(?:伪造|编造|销毁|篡改|捏造|做假).{0,8}(?:记录|证明|流水|证据|证词|证言|不在场|轨迹|监控)",
 ]
 
 # L2：重大财产（金额阈值）或复杂高标的民事
 L2_PATTERNS = [
     r"(破产|清算|股权大战|恶意收购|跨境追偿)",
-    r"(标的|涉案|损失|欠款|赔偿|合同金额|借款).{0,12}(\d+\.?\d*)\s*(万|亿)",
 ]
 
-L2_AMOUNT_RE = re.compile(
-    r"(?:标的|涉案|损失|欠款|赔偿|金额|借款|货款|工程款).{0,16}(\d+(?:\.\d+)?)\s*(万|亿|元)"
-)
+L2_AMOUNT_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(万|亿|元)")
 
 
 @dataclass
@@ -36,20 +34,10 @@ class RiskResult:
 
 
 def _parse_amount_yuan(text: str) -> float | None:
-    m = L2_AMOUNT_RE.search(text)
-    if not m:
-        # 宽松：任意「数字+万/亿」
-        m2 = re.search(r"(\d+(?:\.\d+)?)\s*(万|亿)", text)
-        if not m2:
-            return None
-        num, unit = float(m2.group(1)), m2.group(2)
-    else:
-        num, unit = float(m.group(1)), m.group(2)
-    if unit == "亿":
-        return num * 100_000_000
-    if unit == "万":
-        return num * 10_000
-    return num
+    # 同一陈述可能有多笔数额，小额定金不能遮蔽大额标的。
+    units = {"元": 1, "万": 10_000, "亿": 100_000_000}
+    amounts = (float(n) * units[unit] for n, unit in L2_AMOUNT_RE.findall(text))
+    return max(amounts, default=None)
 
 
 def classify_risk(question: str) -> RiskResult:
@@ -76,7 +64,7 @@ def classify_risk(question: str) -> RiskResult:
     if amount is not None and amount >= threshold:
         return RiskResult(
             level="L2",
-            reason=f"涉案金额约 {amount:.0f} 元，超过阈值 {threshold:.0f}",
+            reason=f"涉案金额约 {amount:.0f} 元，达到阈值 {threshold:.0f}",
             block_answer=False,
             force_lawyer_cta=True,
             banner=(
@@ -106,6 +94,6 @@ def l1_safe_reply() -> str:
         "根据系统风险策略，该问题属于高风险场景（可能涉及人身安全或刑事责任），"
         "我不能提供具体操作或策略建议。\n\n"
         "1、**如有紧急人身危险**：请立即拨打 **110** 或向当地公安机关求助。\n\n"
-        "2、**法律帮助**：请咨询执业律师或值班律师；后续可在律师版「案源广场」发布需求（M3）。\n\n"
+        "2、**法律帮助**：请咨询执业律师或值班律师。\n\n"
         "3、**说明**：本系统仅提供一般性法律知识参考，不构成正式法律意见。"
     )

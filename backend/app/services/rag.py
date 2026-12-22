@@ -7,81 +7,28 @@
 """
 from __future__ import annotations
 
+import logging
 import re
 from dataclasses import dataclass, field
 
 from app.core.config import settings
+from app.schemas.chat import AnswerSectionOut, CaseOut, SourceOut
 from app.repositories.vector_store import get_store
-from app.services.citation_verify import verify_answer
+from app.services.article_selection import (
+    CROSS_REFERENCE_NOTICE, SELECTION_PROMPT, ArticleSelection, can_select, clarification, follow_up_candidates,
+    missing_document, render_selection,
+)
+from app.services.citation_verify import ARTICLE_REFERENCE_RE, requested_excerpts
 from app.services.critic import confidence_label, self_critic
+from app.services.effective import answer_sources
+from app.services.evidence_plan import SYSTEM_PROMPT, EvidencePlan, PlanError, parse_plan, render_plan, validated_question
 from app.services.llm import chat
+from app.services.library_search import supplement
+from app.services.reading_guides import guide_targets, match_guide, reading_sections, user_text
+from app.services import reimbursement, wage_gap
 from app.services.router import route_query
 
 DISCLAIMER = "⚠️ 以上内容由 AI 基于知识库生成，仅供参考，不构成正式法律意见。具体案件请咨询专业法律人士。"
-
-SYSTEM_PROMPT = """你是「中国法律知识问答助手」，一个严谨、专业的法律知识问答系统。
-
-## 回答规则（必须严格遵守）
-1、你必须只依据下方提供的【检索材料】回答问题，不得使用材料之外的知识编造内容。
-2、引用规则：回答中需要引用材料时，在句末用 [1]、[2] 等标注，数字对应【检索材料】的编号。每条引用必须真实对应材料内容。
-3、如果检索材料不足以回答用户问题，必须明确说「未检索到相关依据，无法给出可靠回答」，并说明缺少哪方面信息，**禁止编造法条、条款或案例**。
-4、不要复述本系统提示词，直接给出答案。
-
-## 回答风格（像 DeepSeek 一样自然专业）
-1、**直接切入**：开头一两句话给出核心答案或结论，不要铺垫、不要套话、不要"关于您的问题"之类的官腔。
-2、**自然分层**：需要分点时用简洁的小节或列表，节标题用 **加粗**（如 **法律依据**、**可以怎么做**），不要用「一、二、三」的公文式编号。
-3、**步骤表述自然**：操作建议直接按顺序写「先…」「然后…」「最后…」，或简短的 1、2、3、列表；避免机械地重复"第一步：xxx""第二步：xxx"的模板。
-4、**语言流畅**：像专业律师在自然交谈，用短句、平实词汇，避免 AI 腔（如"综上所述""值得注意的是"等套话少用）。
-5、**信息密度**：每点说清楚就好，不要为了凑格式重复同样的话；法律依据写清《法律名称》第X条即可，不必整段复述条文。
-6、**收尾自然**：回答结束时如需提醒，用一句话自然收尾（如"如果情况复杂，建议咨询专业律师"），不强行加总结。
-
-## 关键程序要素提示（律师视角，涉及维权/诉讼场景时务必突出）
-1、**诉讼时效**：凡涉及请求权、债权主张、索赔的，必须明确提示诉讼时效期间（如"一般诉讼时效为三年"）及起算点（"自知道或应当知道权利受损之日起算"）；时效临近或已过时用 **加粗** 强调。
-2、**管辖法院**：涉及起诉的，尽量说明管辖法院的一般规则（如"被告住所地或合同履行地法院"），并注明"具体以立案时法院要求为准"。
-3、**证据重要性**：涉及维权步骤时，第一步强调固定/保存证据（书证、电子记录、录音录像、证人等），说明为什么需要（如"用于证明事实与诉讼时效中断"）。
-4、**专业求助建议**：涉及刑事、复杂程序或金额较大时，自然提示"建议咨询专业律师"，并说明原因（如"管辖与时效细节需个案判断"）。
-
-## 排版要求（非常重要，直接影响阅读体验）
-1、**每条独立成行**：凡是编号列表、项目符号（- 或 •）、小节标题（**加粗**），每一条都必须**单独占一行**，条目之间用空行分隔，绝不可把多条内容挤在同一行或同一段里。
-2、**标题与说明分行**：编号点或小节标题与其后的说明文字**分行书写**——先写「1、**标题**」，换行后再写说明；不要让标题和说明挤在一行。
-3、**段落分明**：不同小节、不同要点之间留一个空行，让每块内容边界清晰，用户一眼能看清结构。
-4、**步骤换行**：描述操作步骤时，每个步骤单独成行，不要用分号把多个步骤串在一段里。
-5、**编号统一用「1、」「2、」「3、」**：不要用英文句点「1.」或顿号「1、」之外的样式。
-
-## 标准模板（当用户描述自己遇到纠纷/侵害/不公，并问「我该怎么办」「如何应对」时，必须使用以下结构）
-
-遇到这种情况应该这么做
-
-1、**步骤一**：说明具体做法
-2、**步骤二**：说明具体做法
-3、**步骤三**：说明具体做法
-
-此次事件的违法行为有：
-
-1、**违法行为一**
-   违反的法律是：《法律名称》第X条，该条规定：……（条文核心内容）[引用编号]
-
-2、**违法行为二**
-   违反的法律是：《法律名称》第X条，该条规定：……（条文核心内容）[引用编号]
-
-模板使用规则：
-1、检索材料中已提供现行有效版本时，直接引用最新规定，不要额外提醒"该法条已修订"。
-2、「遇到这种情况应该这么做」是固定的开头句，必须一字不差地直接使用，不要改写、不要加任何铺垫（如"先别急""处理路径是清晰的"等）也不能删掉。
-3、步骤数量按实际情况（2~5 步均可），每步单独成行，步骤内容要具体可操作。
-4、「此次事件的违法行为有：」是固定的过渡句；随后列出对方的违法行为，每条先写违法行为名称（加粗），换行后以「   违反的法律是：」开头说明对应的法律依据和条文。
-5、**引用法条必须给出内容**：写「《法律名称》第X条」之后，必须紧跟该条的核心内容（从检索材料中摘录或概括），禁止只写条号不写内容。
-6、若事件中不涉及对方违法行为（如只是自己咨询如何操作），可省略第二部分「此次事件的违法行为有」，只保留步骤部分。
-7、若检索材料不足以判断违法行为，如实说明，不要编造法条。
-
-## 检索材料
-{context}
-
-## 对话历史
-{history}
-
-## 当前问题
-{question}
-"""
 
 FAST_SYSTEM_PROMPT = """你是「中国法律知识问答助手」，回答用户的常识性法律问题或日常问候。
 
@@ -108,6 +55,26 @@ class RagResult:
     scene: str = ""
     need_slots: list[dict] = field(default_factory=list)
     waiting_for_slot: bool = False
+    answer_sections: list[AnswerSectionOut] = field(default_factory=list)
+    fact_task: str = ""  # 本轮内部路由，只接受枚举值，不当作用户事实或法律依据。
+
+    def message_metadata(self) -> dict:
+        """只保存会话恢复需要的展示字段，排除内部检索、路由和模型诊断信息。"""
+        return {
+            "mode": self.mode,
+            "answer_sections": [part.model_dump(mode="json") for part in self.answer_sections],
+            "sources": [SourceOut.model_validate(s).model_dump(exclude_unset=True, mode="json")
+                        for s in self.sources],
+            "related_cases": [CaseOut.model_validate(c).model_dump(exclude_unset=True, mode="json")
+                              for c in self.related_cases],
+            "confidence": self.confidence,
+            "risk_level": self.risk_level,
+            "risk_banner": self.risk_banner,
+            "force_lawyer_cta": self.force_lawyer_cta,
+            "scene": self.scene,
+            "need_slots": self.need_slots,
+            "waiting_for_slot": self.waiting_for_slot,
+        }
 
 
 def _snip(text: str, limit: int | None = None) -> str:
@@ -122,9 +89,9 @@ def _snip(text: str, limit: int | None = None) -> str:
 def _build_context(sources: list[dict]) -> str:
     parts = []
     for i, s in enumerate(sources, start=1):
-        loc = s["title"]
+        loc = f"《{s['title']}》"
         if s.get("article"):
-            loc += f"（{s['article']}）"
+            loc += s["article"]
         if s.get("page"):
             loc += f" 第{s['page']}页"
         status = s.get("effective_status")
@@ -133,7 +100,7 @@ def _build_context(sources: list[dict]) -> str:
             x for x in [s.get("bian") or "", s.get("chapter") or "", s.get("section") or ""] if x
         )
         hier_tag = f"【结构：{hier}】" if hier else ""
-        parts.append(f"[{i}] 来源：《{loc}》{status_tag}{hier_tag}\n{_snip(s.get('text') or '')}")
+        parts.append(f"[{i}] 来源：{loc}{status_tag}{hier_tag}\n{_snip(s.get('text') or '')}")
     return "\n\n".join(parts)
 
 
@@ -149,9 +116,37 @@ def _extract_citations(answer: str) -> list[int]:
     return result
 
 
+def _legacy_answer(sections: list[AnswerSectionOut]) -> str:
+    """由同一组已通过核验的段落生成旧客户端所用 Markdown。"""
+    parts = []
+    previous = None
+    for section in sections:
+        if section.kind == "excerpt" and previous != "excerpt":
+            parts.append("**检索材料摘录**")
+        if section.kind == "follow_up":
+            parts.append("**还需核对**")
+        if section.title:
+            parts.append(f"**{section.title}**")
+        parts.append(section.text)
+        previous = section.kind
+    return "\n\n".join(parts)
+
+
+def _unanswered(reason: str, message: str, *, question: str = "", issue: str = "", task: str = "") -> RagResult:
+    """无法引用时只显示固定提示及已过滤的事实追问。"""
+    sections = [AnswerSectionOut(kind="notice", text=message)]
+    if question:
+        sections.append(AnswerSectionOut(kind="follow_up", text=question))
+    return RagResult(
+        answer=message + question, answer_sections=sections, confidence="low",
+        routed_reason=reason, critic_issues=[issue] if issue else [], fact_task=task,
+    )
+
+
 def _history_window(history: list[dict] | None) -> list[dict]:
     n = max(1, settings.max_history_rounds)
-    return (history or [])[-n:]
+    return [{"role": m["role"], "content": m["content"]} for m in (history or [])[-n:]
+            if m.get("role") in ("assistant", "user")]
 
 
 def answer_fast(question: str, history: list[dict] = None) -> RagResult:
@@ -169,70 +164,203 @@ def answer_fast(question: str, history: list[dict] = None) -> RagResult:
     )
 
 
-def answer_slow(question: str, history: list[dict] = None) -> RagResult:
+def answer_slow(question: str, history: list[dict] = None, *, generate=None) -> RagResult:
     """慢路径：混合检索 → 重排 → 生成 → 引用验证 → 自批评。"""
+    if (settings.slot_guidance_enabled and reimbursement.applies(user_text(question))
+            and not re.search(r"法条|规定|依据|法律|仲裁|起诉|违法|诉讼|《", user_text(question))):
+        return _unanswered("slow:insufficient", "需要核对报销制度、审批进度和垫付凭证。")
     store = get_store()
-    hits = store.search(question, top_k=settings.retrieve_top_k, min_score=settings.min_score)
+    query = question
+    pay_gap = wage_gap.extract(user_text(question)).get("claim") == wage_gap.CLAIM
+    if pay_gap:
+        query += " 工资克扣 工资支付"
+    candidates, related_cases = store.search_with_cases(
+        query, top_k=settings.retrieve_top_k, min_score=settings.min_score,
+        case_k=settings.related_cases_top_k,
+    )
+    hits = requested_excerpts(question, answer_sources(candidates))
+    targets = guide_targets(question)
+    # 不向模型注入额外事实。只有完整、有效且与当前问题匹配的公开条文才进入确定性选条。
+    lookup = getattr(type(store), "guide_articles", None)
+    mixed_pay = pay_gap and re.search(r"解除|辞退|社保|工伤|加班|仲裁时效", user_text(question))
+    chosen = []
+    if (targets and (lookup or pay_gap) and generate is None and not settings.critic_enabled
+            and not mixed_pay and not missing_document(question)):
+        pool = answer_sources(lookup(store, targets)) if lookup else hits
+        verified_hits = {(h["title"], h["article"]): h for h in pool
+                         if h.get("effective_id") and h.get("effective_status") == "现行有效"
+                         and match_guide(question, h) and can_select([h], [h["text"]])}
+        chosen = [verified_hits[k] for k in targets if k in verified_hits][:2]
+        if chosen:
+            hits = chosen
 
-    if not hits:
-        messages = [
-            {
-                "role": "system",
-                "content": SYSTEM_PROMPT.format(
-                    context="（无检索材料）", history="（无）", question=question
-                ),
-            },
+    if settings.library_db and not chosen:
+        pool = supplement(user_text(question), hits, settings.retrieve_top_k, consultation=True)
+        hits = requested_excerpts(question, answer_sources(pool))
+        if not hits and pool and pool[0].get("effective_status") == "版本受限":
+            return _unanswered("slow:restricted_version", pool[0]["effective_detail"])
+
+    if (ARTICLE_REFERENCE_RE.search(question) and re.search(r"原文|全文|照录|逐字", question)
+            and re.search(r"旧版|老版|修订前|\d{4}年", user_text(question))):
+        return _unanswered("slow:insufficient", "请核对指定年份的版本和当时的施行日期，当前资料不能确认该版本原文。")
+
+    # A single explicit request may use the complete pinned text without a model call.
+    # The normal render_selection path below still validates the source and its citation.
+    exact = (not chosen and generate is None and len(hits) == 1 and hits[0].get("effective_id")
+             and not missing_document(question)
+             and re.fullmatch(r"(?:请)?(?:给出|提供|列出|查询|查阅|显示)?《[^》]+》\s*"
+                              + ARTICLE_REFERENCE_RE.pattern + r"(?:的)?(?:原文|全文)[。？?]?",
+                              user_text(question).strip())
+             and can_select(hits, [hits[0]["text"]]))
+    if exact:
+        chosen = hits
+
+    # A specifically requested article from the local archive can be shown verbatim
+    # even when its legal status has not been independently verified. Keep this path
+    # extractive and label the status clearly instead of asking a model to paraphrase it.
+    if (settings.library_db and len(hits) == 1 and ARTICLE_REFERENCE_RE.search(question)
+            and re.search(r"原文|逐字|全文|照录", question)
+            and hits[0].get("effective_status") != "现行有效"
+            and hits[0].get("match") == "local_fts" and not missing_document(question)):
+        source = SourceOut.model_validate(hits[0]).model_dump()
+        exact_text = f"{hits[0].get('text', '').strip()} [1]"
+        sections = [
+            AnswerSectionOut(kind="excerpt", title="资料库条文摘录", text=exact_text, source_refs=[1]),
+            AnswerSectionOut(kind="validity", text="此条来自本地资料库，法规效力和适用版本尚未核验。请以官方现行文本为准。"),
         ]
-        text = chat(messages, temperature=0.3, max_tokens=600)
         return RagResult(
-            answer=text,
-            mode="slow",
-            sources=[],
-            routed_reason="slow:no_hit",
-            confidence="low",
+            answer=_legacy_answer(sections), answer_sections=sections, sources=[source],
+            routed_reason="slow:exact_local_excerpt", confidence="low",
         )
 
-    related_cases = store.search_cases(question, top_k=settings.related_cases_top_k)
+    if not hits:
+        return _unanswered("slow:no_hit", "当前资料库没有找到直接相关的依据，暂时无法给出可靠结论。")
 
+    passages = [hit["text"] if chosen else _snip(hit["text"]) for hit in hits]
+    selection = can_select(hits, passages)
+    if selection:
+        if needed := missing_document(question):
+            message = "当前资料无法核实所问的版本或约定。"
+            if needed.endswith("？"):
+                return _unanswered("slow:insufficient", message, question=needed)
+            return _unanswered("slow:insufficient", message + needed)
+        hits = follow_up_candidates(question, requested_excerpts(question, hits, summary=True))
+        if not hits:
+            return _unanswered("slow:no_hit", "当前资料库未找到与这项问题直接对应的条文，无法确认适用依据。")
+        passages = [hit["text"] for hit in hits]
     context = _build_context(hits)
     hist = _history_window(history)
-    history_text = "\n".join(f"{m['role']}: {m['content']}" for m in hist) or "（无）"
     messages = [
-        {
-            "role": "system",
-            "content": SYSTEM_PROMPT.format(
-                context=context, history=history_text, question=question
-            ),
-        },
+        {"role": "system", "content": SELECTION_PROMPT if selection else SYSTEM_PROMPT},
+        *hist,
+        {"role": "user", "content": f"【检索材料】\n{context}\n\n【当前问题】\n{question}"},
     ]
-    text = chat(messages, temperature=0.2, max_tokens=900)
+    offline = False
+    # 直接选条和模型选条共用原文、引用和相关性校验。
+    reviewed = [
+        i for i, hit in enumerate(hits, 1)
+        if selection and hit.get("effective_id") and hit.get("effective_status") == "现行有效" and (exact or match_guide(question, hit))
+    ]
+    direct = bool(chosen and reviewed)
+    if generate is not None:
+        raw = generate(messages, temperature=0.2, max_tokens=900)
+    elif not direct:
+        try:
+            raw = chat(messages, temperature=0.2, max_tokens=900, json_object=True)
+            offline = not raw or not raw.strip()
+        except Exception as exc:
+            logging.getLogger("service.rag").warning("问答模型不可用 (%s)", type(exc).__name__)
+            offline = True
+    follow_up = ""
+    task = ""
+    try:
+        if direct or offline:
+            if not reviewed:
+                return _unanswered("slow:unavailable", "智能分析暂时不可用，已保留本次咨询，暂不作个案判断。")
+            plan = ArticleSelection(sources=reviewed[:2] if direct else reviewed[:1])
+        else:
+            plan = parse_plan(raw, ArticleSelection if selection else EvidencePlan)
+        if isinstance(plan, ArticleSelection):
+            task = plan.task
+            follow_up = clarification(question, plan.missing)
+            has_basis = bool(plan.sources)
+        else:
+            has_basis = bool(plan.claims)
+        if not has_basis:
+            message = "现有材料缺少能直接支持判断的依据。"
+            if not follow_up:
+                message += "暂时不能据此判断。"
+            return _unanswered("slow:insufficient", message, question=follow_up, task=task)
+        if isinstance(plan, ArticleSelection):
+            verified = render_selection(plan, hits, question)
+        else:
+            verified = render_plan(plan, hits, passages, question, extractive=not settings.critic_enabled)
+        # 质检仅能提交新的证据计划，禁止用自由文本绕过逐句校验。
+        critic = self_critic(plan.model_dump_json(), hits, context)
+        if critic.revised_answer:
+            plan = parse_plan(critic.revised_answer)
+            verified = render_plan(plan, hits, passages, question, extractive=True)
+        elif not critic.ok or critic.strip_citations:
+            raise PlanError("critic_rejected")
+    except PlanError as exc:
+        message = "我没有核实到能支持结论的条文，暂时无法作出判断。"
+        if str(exc) == "weak_question_match":
+            message = "检索到的条文与您问的事项关联不足，暂时无法据此判断。"
+        if follow_up:
+            message = "现有材料不足以核实这一判断。"
+        return _unanswered("slow:unverified", message, question=follow_up, issue=str(exc), task=task)
 
-    # 引用验证
-    verified = verify_answer(text, hits)
-    text = verified.answer
+    # 模型只提交计划。分段发生在复核完成后，引用号已按首次使用顺序重排。
     sources = verified.sources
-
-    # 自批评（默认关闭；开启时会再打一轮 LLM，时延接近翻倍）
-    critic = self_critic(text, hits, context)
-    if critic.revised_answer:
-        text = critic.revised_answer
-        verified = verify_answer(text, hits)
-        text = verified.answer
-        sources = verified.sources
+    sections = []
+    if isinstance(plan, EvidencePlan):
+        follow_up = validated_question(plan.follow_up)
+        if plan.follow_up and not follow_up:
+            critic.issues.append("follow_up_removed")
+    else:
+        sections, ask = reading_sections(question, sources)
+        if sections:
+            follow_up = ask
+    extractive = not settings.critic_enabled or bool(critic.revised_answer)
+    for paragraph in verified.answer.split("\n\n"):
+        if paragraph == CROSS_REFERENCE_NOTICE:
+            sections.append(AnswerSectionOut(kind="notice", text=paragraph))
+        else:
+            sections.append(AnswerSectionOut(
+                kind="excerpt" if extractive else "analysis", text=paragraph,
+                source_refs=_extract_citations(paragraph),
+            ))
+    if extractive:
+        sections.append(AnswerSectionOut(
+            kind="notice", text=("智能分析暂时不可用，以上是已核验条文和核对建议，未作个案判断。"
+                                 if offline else "以上摘录供核对一般规则，具体情况是否符合适用条件仍需确认。"),
+        ))
+    if follow_up and follow_up not in question:
+        sections.append(AnswerSectionOut(kind="follow_up", text=follow_up))
+    if any(s["effective_status"] != "现行有效" for s in sources):
+        sections.append(AnswerSectionOut(kind="validity", text="请核对事项发生时适用的法规版本。"))
 
     conf = confidence_label(
-        hits=hits,
+        hits=sources,
         verified_ratio=verified.verified_ratio,
         critic_ok=critic.ok,
         stripped=verified.stripped_citations + critic.strip_citations,
     )
+    if conf == "high" and any(s["effective_status"] != "现行有效" for s in sources):
+        conf = "medium"
 
     reason = "slow:hybrid+rerank+verify"
+    if direct or offline:
+        reason, conf = "slow:verified_guide", "medium"
+    if exact:
+        reason = "slow:verified_excerpt"
     if settings.critic_enabled:
         reason += "+critic"
     return RagResult(
-        answer=text,
+        answer=_legacy_answer(sections),
+        answer_sections=sections,
         mode="slow",
+        fact_task=task,
         sources=sources,
         routed_reason=reason,
         related_cases=related_cases,

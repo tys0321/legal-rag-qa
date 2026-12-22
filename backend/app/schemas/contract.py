@@ -24,7 +24,7 @@ class ContractFinding(BaseModel):
 
 class ContractReviewRequest(BaseModel):
     title: str = Field("", max_length=200, description="合同标题")
-    text: str = Field(..., min_length=1, max_length=20000, description="合同正文摘录")
+    text: str = Field(..., min_length=1, max_length=20000, pattern=r"\S", description="合同正文摘录")
     focus: str = Field("", max_length=500, description="关注点，如违约金/解除")
     matter_id: int | None = Field(None, description="可选：关联案件工作区")
 

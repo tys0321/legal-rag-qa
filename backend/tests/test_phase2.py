@@ -12,6 +12,14 @@ def test_detect_repealed() -> None:
     assert status.evidence
 
 
+def test_revocation_of_a_transaction_is_not_repeal_of_the_law():
+    from app.services.effective import status_for_index
+
+    for clause in ("当事人可以请求对该行为予以撤销。", "本规定所列情形中的决定，依法予以撤销。"):
+        assert status_for_index("甲规定", clause).status == "效力待核实"
+    assert status_for_index("甲规定", "本规定自公布之日起予以撤销。").status == "已废止"
+
+
 def test_detect_revised() -> None:
     status = detect_status("中华人民共和国刑法（2020年修正）", "根据全国人大常委会关于修改刑法的决定", "")
     assert status.status == "已修订"
@@ -54,26 +62,21 @@ def test_chinese_numeral() -> None:
     assert _to_chinese_numeral("100") == ""
 
 
-def test_search_cases_filters() -> None:
+def test_search_cases_filters(tmp_path, monkeypatch) -> None:
     """案例检索只返回案例类文档。"""
-    store = VectorStore.__new__(VectorStore)
-    store._metas = [
+    from app.repositories import vector_store as vs
+    from app.services import embeddings
+    from app.services.chunker import Chunk
+
+    store = VectorStore(tmp_path)
+    rows = [
         {"doc_id": "a", "title": "最高人民法院关于某问题的批复", "category": "司法解释", "text": "批复内容", "article": "", "page": 0},
         {"doc_id": "b", "title": "某指导案例", "category": "案例", "text": "案例内容", "article": "", "page": 0},
         {"doc_id": "c", "title": "中华人民共和国刑法", "category": "法律", "text": "刑法条文", "article": "", "page": 0},
     ]
-    store._ids = [f"{m['doc_id']}#0" for m in store._metas]
-    store._id_set = set(store._ids)
-    store._vectors = []
-    store._loaded = True
-
-    # 无法真实向量化，直接测过滤逻辑（title/category 特征）
-    from app.repositories import vector_store as vs
-
-    is_case = lambda m: (  # noqa: E731
-        m.get("category") in ("司法解释", "裁判文书", "案例")
-        or any(k in m.get("title", "") for k in ("案例", "批复", "答复", "决定", "判例", "指导案例", "公报"))
-    )
-    cases = [m for m in store._metas if is_case(m)]
+    monkeypatch.setattr(embeddings, "is_embedder_ready", lambda: True)
+    monkeypatch.setattr(vs, "embed_query", lambda _: [1, 0])
+    store.add_chunks([Chunk(**row) for row in rows], [[1, 1], [1, 2], [1, 0]])
+    cases = store.search_cases("模拟", top_k=3)
     assert len(cases) == 2  # 批复 + 指导案例
     assert all(c["doc_id"] in ("a", "b") for c in cases)

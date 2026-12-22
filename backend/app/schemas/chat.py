@@ -1,7 +1,9 @@
 """对话相关请求/响应模型。"""
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from typing import Literal
+
+from pydantic import BaseModel, Field, PositiveInt
 
 
 class ChatRequest(BaseModel):
@@ -23,6 +25,7 @@ class SourceOut(BaseModel):
     match: str | None = None
     effective_status: str = ""
     effective_detail: str = ""
+    effective_id: str = ""
 
 
 class CaseOut(BaseModel):
@@ -45,9 +48,20 @@ class SlotNeedOut(BaseModel):
     options: list[SlotOptionOut] = []
 
 
+class AnswerSectionOut(BaseModel):
+    """已核验正文和服务端提示的分段视图，引用编号从 1 开始，对应最终 sources。"""
+
+    kind: Literal["guide", "materials", "excerpt", "analysis", "follow_up", "notice", "validity"]
+    title: str = ""
+    text: str = Field(min_length=1)
+    source_refs: list[PositiveInt] = Field(default_factory=list)
+    items: list[str] = Field(default_factory=list, description="材料建议的独立条目")
+
+
 class ChatResponse(BaseModel):
     session_id: str
     answer: str
+    answer_sections: list[AnswerSectionOut] = Field(default_factory=list)
     mode: str  # fast | slow | slot | risk_block
     sources: list[SourceOut] = []
     disclaimer: str

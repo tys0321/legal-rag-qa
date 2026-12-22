@@ -1,8 +1,9 @@
 // 左侧常驻侧边栏：问答（新对话+历史）在上，其他功能在下
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { api } from "../api/client";
 import type { SessionItem } from "../api/types";
+import { ConsultIcon } from "./ConsultArt";
 
 export interface NavItem {
   id: string;
@@ -10,6 +11,7 @@ export interface NavItem {
 }
 
 interface Props {
+  visualPreview?: boolean;
   sessions: SessionItem[];
   activeId: string | null;
   onSelectSession: (id: string) => void;
@@ -30,6 +32,7 @@ interface Props {
 }
 
 export default function Sidebar({
+  visualPreview,
   sessions,
   activeId,
   onSelectSession,
@@ -47,59 +50,72 @@ export default function Sidebar({
   askNavId = "ask",
 }: Props) {
   const chatsVisible = !hideChats && showSessions;
+  const personal = askNavId === "chat";
   // 问答之外的工具入口（问答本身由上方会话区承担）
   const toolItems = navItems.filter((item) => item.id !== askNavId && item.id !== "chat");
   const askActive = activeNav === askNavId || activeNav === "chat";
 
+  const navigation = toolItems.length > 0 && (
+    <nav className="sidebar-nav" aria-label="工作台功能">
+      {!visualPreview && <div className="sidebar-nav-label">{personal ? "案件与工具" : "工作台"}</div>}
+      {(visualPreview ? navItems : toolItems).map((item) => (
+        <Fragment key={item.id}>
+          {visualPreview && (item.id === "scenes" || item.id === "publish") &&
+            <div className="sidebar-nav-label">{item.id === "scenes" ? "法律工具" : "律师服务"}</div>}
+          <button
+            type="button"
+            className={`sidebar-nav-item ${activeNav === item.id ? "active" : ""}`}
+            aria-current={activeNav === item.id ? "page" : undefined}
+            onClick={() => onNavSelect?.(item.id)}
+          >
+            {personal && <ConsultIcon name={item.id} />}
+            {item.label}
+          </button>
+        </Fragment>
+      ))}
+    </nav>
+  );
+
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
-        <span className="logo">⚖️</span>
+        <span className="logo">{personal ? <ConsultIcon name="scales" size={26} /> : "⚖️"}</span>
         <span className="sidebar-title">{shellLabel || "法律知识问答"}</span>
       </div>
 
+      {visualPreview && <button className="ink-new" type="button" onClick={onNewSession}>
+        <ConsultIcon name="plus" />新咨询
+      </button>}
+      {visualPreview && navigation}
       {chatsVisible && (
         <section className="sidebar-ask" aria-label="问答">
-          <div className="sidebar-ask-head">
+          {!visualPreview && <div className="sidebar-ask-head">
             <button
               type="button"
               className={`sidebar-ask-title ${askActive ? "active" : ""}`}
               onClick={() => onNavSelect?.(askNavId)}
             >
-              问答
+              {personal && <ConsultIcon name="chat" />}
+              {navItems.find((item) => item.id === askNavId)?.label || "问答"}
             </button>
             <button type="button" className="btn-new-chat btn-new-chat-compact" onClick={onNewSession}>
-              新对话
+              {personal && <ConsultIcon name="plus" size={16} />}
+              {personal ? "新咨询" : "新对话"}
             </button>
-          </div>
+          </div>}
           <ChatList
+            visualPreview={visualPreview}
             sessions={sessions}
+            personal={askNavId === "chat"}
             activeId={activeId}
             askActive={askActive}
-            onSelect={(id) => {
-              onNavSelect?.(askNavId);
-              onSelectSession(id);
-            }}
+            onSelect={onSelectSession}
             onDelete={onDeleteSession}
           />
         </section>
       )}
 
-      {toolItems.length > 0 && (
-        <nav className="sidebar-nav" aria-label="工作台功能">
-          <div className="sidebar-nav-label">工作台</div>
-          {toolItems.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`sidebar-nav-item ${activeNav === item.id ? "active" : ""}`}
-              onClick={() => onNavSelect?.(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </nav>
-      )}
+      {!visualPreview && navigation}
 
       {hideChats && navItems.length === 0 && (
         <div className="sidebar-body">
@@ -108,7 +124,7 @@ export default function Sidebar({
       )}
 
       <div className="sidebar-user">
-        <span className="user-avatar">👤</span>
+        <span className="user-avatar">{personal ? username.slice(0, 1) : "👤"}</span>
         <span className="user-name">
           {username}
           {isAdmin && <span className="admin-badge">管理员</span>}
@@ -122,13 +138,17 @@ export default function Sidebar({
 }
 
 function ChatList({
+  visualPreview,
   sessions,
+  personal,
   activeId,
   askActive,
   onSelect,
   onDelete,
 }: {
+  visualPreview?: boolean;
   sessions: SessionItem[];
+  personal: boolean;
   activeId: string | null;
   askActive: boolean;
   onSelect: (id: string) => void;
@@ -136,6 +156,7 @@ function ChatList({
 }) {
   const [manage, setManage] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const deletionNote = personal ? "已保存的案件不会一并删除。" : "";
 
   const toggle = (id: string) => {
     setSelected((prev) => {
@@ -154,7 +175,7 @@ function ChatList({
 
   const deleteSelected = () => {
     if (selected.size === 0) return;
-    if (!confirm(`确定删除选中的 ${selected.size} 个会话？此操作不可恢复。`)) return;
+    if (!confirm(`确定删除选中的 ${selected.size} 个会话？此操作不可恢复。${deletionNote}`)) return;
     const ids = [...selected];
     api
       .batchDeleteSessions(ids)
@@ -171,9 +192,10 @@ function ChatList({
 
   return (
     <div className="sidebar-ask-body">
-      {sessions.length > 0 && (
+      {(sessions.length > 0 || visualPreview) && (
         <div className="chat-toolbar chat-toolbar-mini">
-          <button
+          {visualPreview && <span>近期咨询</span>}
+          {sessions.length > 0 && <button
             type="button"
             className={`btn-manage ${manage ? "active" : ""}`}
             onClick={() => {
@@ -182,7 +204,7 @@ function ChatList({
             }}
           >
             {manage ? "取消" : "管理"}
-          </button>
+          </button>}
         </div>
       )}
 
@@ -205,7 +227,7 @@ function ChatList({
 
       <div className="chat-list">
         {sessions.length === 0 && (
-          <div className="sidebar-empty">暂无会话，点「新对话」开始检索</div>
+          <div className="sidebar-empty">发送问题后，历史记录会显示在这里。</div>
         )}
         {sessions.map((s) => (
           <div
@@ -237,7 +259,7 @@ function ChatList({
                 title="删除会话"
                 onClick={(e) => {
                   e.stopPropagation();
-                  if (confirm("确定删除该会话？")) onDelete(s.id);
+                  if (confirm(`确定删除该会话？此操作不可恢复。${deletionNote}`)) onDelete(s.id);
                 }}
               >
                 ✕

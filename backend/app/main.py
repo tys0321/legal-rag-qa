@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import logging
-from pathlib import Path
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -27,23 +27,33 @@ from app.api.records_api import router as records_router
 from app.api.export_api import router as export_router
 from app.api.matters_api import router as matters_router
 from app.api.elements_api import router as elements_router
-from app.core.config import settings
+from app.core.config import PROJECT_ROOT, settings
 from app.core.errors import AppError
 from app.core.logging import setup_logging
 from app.repositories import database as db
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
-setup_logging(log_dir=PROJECT_ROOT / "data" / "logs")
 logger = logging.getLogger("app")
 
-settings.ensure_dirs()
-try:
-    db.init_db()
-except Exception as exc:  # noqa: BLE001
-    # 允许进程启动后由 /api/health 暴露失败原因（便于 Compose 健康检查）
-    logger.error("MySQL 初始化失败: %s", exc)
+
+@asynccontextmanager
+async def lifespan(application: FastAPI):
+    """只在启动服务时初始化运行目录和数据库，导入路由无需连接 MySQL。"""
+    setup_logging(log_dir=PROJECT_ROOT / "data" / "logs")
+    settings.ensure_dirs()
+    if settings.requested_vector_backend != settings.vector_backend:
+        logger.warning("当前仅支持本地索引，已忽略 VECTOR_BACKEND=%s", settings.requested_vector_backend)
+    application.state.schema_ready = False
+    try:
+        db.init_db()
+    except Exception as exc:
+        logger.error("MySQL 初始化失败: %s", exc)
+    else:
+        application.state.schema_ready = True
+    yield
+
 
 app = FastAPI(
+    lifespan=lifespan,
     title="法律知识问答助手 API",
     description="基于 RAG 的法律知识问答系统：快慢分流、引用溯源、多轮对话。业务库：MySQL。",
     version="1.1.0",
@@ -76,17 +86,23 @@ app.include_router(matters_router)
 app.include_router(elements_router)
 
 
+@app.get("/api/ready")
+def readiness(request: Request) -> JSONResponse:
+    """供容器探针使用，初始化失败或数据库不可达时返回 503。"""
+    ready = getattr(request.app.state, "schema_ready", False) and db.ping()
+    return JSONResponse({"ready": ready}, status_code=200 if ready else 503)
+
+
 @app.get("/api/health")
-def health() -> dict:
-    """基建烟测：MySQL 连通性与向量后端配置。"""
+def health(request: Request) -> dict:
+    """仅公开运行状态，不包含数据库地址或知识库路径。"""
     mysql_ok = db.ping()
+    schema_ready = getattr(request.app.state, "schema_ready", False)
     return {
-        "status": "ok" if mysql_ok else "degraded",
+        "status": "ok" if mysql_ok and schema_ready else "degraded",
+        "schema_ready": schema_ready,
         "mysql": mysql_ok,
-        "mysql_host": settings.mysql_host,
-        "mysql_database": settings.mysql_database,
         "vector_backend": settings.vector_backend,
-        "qdrant_url": settings.qdrant_url,
         "max_history_rounds": settings.max_history_rounds,
     }
 

@@ -8,14 +8,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core.admin_perms import PERM_KEYS
-from app.main import app
 from app.repositories import database as db
 from app.repositories import lawyers as lawyer_repo
 
-
-@pytest.fixture()
-def client() -> TestClient:
-    return TestClient(app)
+pytestmark = pytest.mark.mysql
 
 
 def _register(client: TestClient, prefix: str = "lw") -> tuple[str, int]:

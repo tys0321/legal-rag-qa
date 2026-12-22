@@ -6,6 +6,7 @@ import re
 from app.core.config import settings
 from app.repositories.vector_store import get_store
 from app.services.citation_verify import verify_answer
+from app.services.effective import answer_sources
 from app.services.llm import chat
 from app.services.risk import classify_risk
 
@@ -119,34 +120,6 @@ def _findings(md: str) -> list[dict]:
     return out[:16]
 
 
-def _fallback(title: str, text: str, focus: str, hits: list[dict]) -> str:
-    risks = [
-        "- 【条款：整体】风险：请核对主体、标的、价款、履行期限与违约责任是否写明。｜建议：补齐必备条款并明确违约责任上限。｜等级：中"
-    ]
-    if focus:
-        risks.append(
-            f"- 【条款：关注点相关】风险：请重点核对「{focus}」是否对等、是否约定上限或例外。"
-            f"｜建议：对照行业惯例改写不对等表述。｜等级：中"
-        )
-    if "管辖" not in text and "仲裁" not in text:
-        risks.append(
-            "- 【条款：争议解决】风险：摘录中未见管辖或仲裁约定。"
-            "｜建议：明确管辖法院或仲裁机构。｜等级：低"
-        )
-    cite = []
-    for i, h in enumerate(hits[:4], start=1):
-        cite.append(f"- [{i}] 《{h.get('title') or '未知'}》{h.get('article') or ''}")
-    cite_block = "\n".join(cite) if cite else "- 检索材料未覆盖，请律师对照现行法规复核。"
-    risk_block = "\n".join(risks)
-    return (
-        f"## 风险点\n{risk_block}\n\n"
-        f"## 法规对照\n{cite_block}\n\n"
-        f"## 审查备忘录\n- 合同《{title or '未命名'}》仅完成初步对照，修改前请律师确认。\n"
-        f"- 不要仅凭本草稿签署。\n\n"
-        f"## 免责声明\n{DISCLAIMER}"
-    )
-
-
 def _sources(hits: list[dict]) -> list[dict]:
     out = []
     for h in hits:
@@ -158,7 +131,8 @@ def _sources(hits: list[dict]) -> list[dict]:
                 "category": str(h.get("category") or ""),
                 "article": str(h.get("article") or ""),
                 "page": int(h.get("page") or 0),
-                "text": str(h.get("text") or "")[:500],
+                "text": str(h.get("text") or ""),
+                "effective_id": h.get("effective_id", ""),
                 "score": float(h.get("score") or 0),
                 "match": h.get("match"),
                 "effective_status": str(h.get("effective_status") or ""),
@@ -198,7 +172,7 @@ def review_contract(*, title: str, text: str, focus: str = "") -> dict:
     query = f"合同 {title} {focus} {text[:500]}".strip()
     hits: list[dict] = []
     try:
-        hits = get_store().search(query, top_k=settings.retrieve_top_k, min_score=settings.min_score)
+        hits = answer_sources(get_store().search(query, top_k=settings.retrieve_top_k, min_score=settings.min_score))
     except Exception:  # noqa: BLE001
         hits = []
 
@@ -207,17 +181,23 @@ def review_contract(*, title: str, text: str, focus: str = "") -> dict:
         prompt = REVIEW_PROMPT.format(
             title=title or "未命名合同",
             focus=focus or "整体风险",
-            text=text[:12000],
+            text=text,
             context=_build_context(hits),
         )
         md = chat([{"role": "system", "content": prompt}], temperature=0.2, max_tokens=1600)
-        if hits:
-            verified = verify_answer(md, hits)
-            md = verified.answer
-            sources = _sources(verified.sources or hits[:4])
+        verified = verify_answer(md, hits)
+        md = verified.answer
+        sources = _sources(verified.sources)
     except Exception:  # noqa: BLE001
-        md = _fallback(title, text, focus, hits)
-        sources = _sources(hits[:4])
+        md = ""
+
+    if not _section(md, "风险点") or not _section(md, "审查备忘录"):
+        return {
+            "available": False, "status": "fallback", "blocked": False,
+            "message": "这次没有得到完整的审查结果，未写入历史或关联案件。请保留原文，稍后重试或按条款分段提交。",
+            "title": title, "focus": focus, "findings": [], "markdown": "", "sources": [],
+            "watermark": "", "disclaimer": DISCLAIMER,
+        }
 
     if "免责声明" not in md:
         md = md.rstrip() + f"\n\n## 免责声明\n{DISCLAIMER}"

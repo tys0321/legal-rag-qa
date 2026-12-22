@@ -1,0 +1,369 @@
+[
+  {
+    "title": "中华人民共和国民法典",
+    "category": "法律",
+    "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+    "count": 1260,
+    "ranges": "143,148,153,157,179,186,188,235,240,271-287,311,464-469,490-498,506,509-511,525-528,533,557-567,577-594,604,610,615-623,633,703-734,937-950,1040-1092,1165-1187,1208-1217",
+    "sha256": "728e2eb271e4c9bac9b95a9b1f1bf86ef3853da59c5f8020533e68aad359eff7"
+  },
+  {
+    "title": "住房租赁条例",
+    "category": "行政法规",
+    "url": "https://www.mohurd.gov.cn/gongkai/fdzdgknr/zfhcxjsbwj/gkzhudongfalvfagui/gkzhudongfagui/art/2025/art_023ede16314441768380b60c7344be90.html",
+    "count": 50,
+    "ranges": "2,7-16",
+    "sha256": "5e9ddc31de2bfa35df7af84ac6db690b2b849c8285392ba7deaa51735d0315f1"
+  },
+  {
+    "title": "中华人民共和国劳动合同法",
+    "category": "法律",
+    "url": "https://guangdong.chinatax.gov.cn/gdsw/zjfg/2026-05/26/content_6adf2e221b2c4b8a85960ef626a66103.shtml",
+    "count": 98,
+    "ranges": "2-50,77-90",
+    "sha256": "ddbbe415fd4fa8483f88963e5eb6be9db834184dbef74d40546b6963422d12e3"
+  },
+  {
+    "title": "中华人民共和国劳动法",
+    "category": "法律",
+    "url": "https://dghrss.dg.gov.cn/zcfg/ldgx/content/post_229014.html",
+    "count": 107,
+    "ranges": "36-45,48-51,77-79,91",
+    "sha256": "068c0ede6a054c9a95fa9b64f8e15c3ae0b3297167e822e6ecc3f88d72e1560c"
+  },
+  {
+    "title": "中华人民共和国劳动争议调解仲裁法",
+    "category": "法律",
+    "url": "https://rsj.lf.gov.cn/ecdomain/fileHandle.do?action=read&infoChecked=0&objectID=20211203101217221",
+    "count": 54,
+    "ranges": "2-6,21,27-29,43,47-50",
+    "sha256": "8cf153da967a05a8617c035ca7544def9150d97ff04fd82c2e3d978f73dec6e9"
+  },
+  {
+    "title": "工伤保险条例",
+    "category": "行政法规",
+    "url": "https://www.court.gov.cn/shenpan/xiangqing/2182.html",
+    "count": 67,
+    "ranges": "14-20,30-39,62,64",
+    "sha256": "02fd232e283238cdd0e32310106aa74964e28a25af7f01e51201e6b3dd8ce41f"
+  },
+  {
+    "title": "中华人民共和国消费者权益保护法",
+    "category": "法律",
+    "url": "https://nync.ln.gov.cn/nync/index/lnsnyfzfwzx/zcfg/E881B0F5E554459297B7D07DA96041B0/index.shtml",
+    "count": 63,
+    "ranges": "7-11,16-30,39-46,48-55",
+    "sha256": "5c7710dd4a3fdfb5363bb14582a1cc6d24e94f5d45bce28a8b93b9a7d1f26a35"
+  },
+  {
+    "title": "中华人民共和国电子商务法",
+    "category": "法律",
+    "url": "https://www.sm.gov.cn/zw/ztzl/scjgzf/scgzhbz/202504/t20250417_2116006.htm",
+    "count": 89,
+    "ranges": "9-11,14-20,37-39,49-52,58-63",
+    "sha256": "12cb7c562bc49b2f0170f96ebc8e71bf47b6b9a1f93298bede44c8f92deb2b2b"
+  },
+  {
+    "title": "中华人民共和国广告法",
+    "category": "法律",
+    "url": "https://scjgj.quanzhou.gov.cn/xxgk/flfg/202208/t20220818_2764014.htm",
+    "count": 74,
+    "ranges": "4,28,53,55-56",
+    "sha256": "e24568b87003f79b5539ff18e901e12189b9b3d1a409459046f8c8b7dfbfa6f9"
+  },
+  {
+    "title": "中华人民共和国反家庭暴力法",
+    "category": "法律",
+    "url": "https://www.spp.gov.cn/zdgz/201512/t20151228_109929.shtml",
+    "count": 38,
+    "ranges": "2,13-16,20,23-32",
+    "sha256": "d17e912ee953f1e028d3e248601b1441c6b894b5749c7eea2b6641e129fe1c53"
+  },
+  {
+    "title": "中华人民共和国道路交通安全法",
+    "category": "法律",
+    "url": "https://jtyst.jl.gov.cn/zw_133208/zcfg/flfg/202208/t20220824_8549963.html",
+    "count": 124,
+    "ranges": "22,26,38,47,62,70-77,99,101",
+    "sha256": "3fdf4685681a12df0210475f6a3822b631521653f7d0bc22f639d0407f332bfa"
+  },
+  {
+    "title": "最高人民法院关于审理人身损害赔偿案件适用法律若干问题的解释",
+    "category": "司法解释",
+    "url": "https://www.court.gov.cn/fabu/xiangqing/357071.html",
+    "count": 24,
+    "ranges": "1-17",
+    "sha256": "345401ac33c584be4ff0706a2ca0b50f70f921d1f4f1d3dd27cdc1c22b1fd7af"
+  },
+  {
+    "title": "中华人民共和国行政诉讼法",
+    "category": "法律",
+    "url": "https://www.spp.gov.cn/spp/gyssshmhsh/201802/t20180207_440078.shtml",
+    "count": 103,
+    "ranges": "2,12-15,25-26,34,38,44-51,70",
+    "sha256": "3309d017b95a41b4f003e1d5376e1e4bf5554bd969259c0be9158686d61aae51"
+  },
+  {
+    "title": "中华人民共和国行政复议法",
+    "category": "法律",
+    "url": "https://www.mee.gov.cn/home/ztbd/2022/sthjpf/fgbzjd/202309/t20230914_1040873.shtml",
+    "count": 90,
+    "ranges": "2,11-12,19-27,30,62",
+    "sha256": "0014151f688cfc51a09c328f9fba4831715aabcdc07264d8acb62c002d9254d6"
+  },
+  {
+    "title": "中华人民共和国政府信息公开条例",
+    "category": "行政法规",
+    "url": "https://www.nrta.gov.cn/art/2020/10/10/art_2083_53265.html",
+    "count": 56,
+    "ranges": "13-16,27,29-31,33,36,51",
+    "sha256": "08ee0fd84c40cd91bf377d3992af7021a5c2b8c347a993e686e9fd14e8be3481"
+  },
+  {
+    "title": "中华人民共和国行政强制法",
+    "category": "法律",
+    "url": "https://www.court.gov.cn/shenpan/xiangqing/3109.html",
+    "count": 71,
+    "ranges": "2,8-10,17-19,34-43",
+    "sha256": "fade5d234e0a3b9fa2c87c77981b18ede10948877a339f38f043d25f2deaac73"
+  },
+  {
+    "title": "中华人民共和国社会保险法",
+    "category": "法律",
+    "url": "https://jiangsu.chinatax.gov.cn/art/2018/12/29/art_23636_1723.html",
+    "count": 98,
+    "ranges": "4,58,60,63,74,82,83,84,86",
+    "optional": true,
+    "sha256": "e595173a6cfec9d417c58c47661218e0226957eab7a57cca708e26e20806c732"
+  },
+  {
+    "title": "中华人民共和国未成年人保护法",
+    "category": "法律",
+    "url": "https://flk.npc.gov.cn/law-search/search/flfgDetails?bbbs=ff8081818f197cf001905e567af635a0",
+    "count": 132,
+    "ranges": "56-62,67-74",
+    "optional": true,
+    "official_docx": true,
+    "sha256": "bbc01ea4fe6859d9842153958160b3785acf7d76811ee6eef1fff3cd8fcafe48"
+  },
+  {
+    "title": "中华人民共和国公司法",
+    "category": "法律",
+    "url": "https://flk.npc.gov.cn/law-search/search/flfgDetails?bbbs=ff8081818c9108eb018cb6922f750c07",
+    "count": 266,
+    "ranges": "3-6,23,46-54,88,89,210-212",
+    "optional": true,
+    "official_docx": true,
+    "sha256": "20cf35bffaa8d47db831a19f724b5dd0b0afdadf139223d0b5f163aacf3ee80a"
+  },
+  {
+    "title": "中华人民共和国民事诉讼法",
+    "category": "法律",
+    "url": "https://flk.npc.gov.cn/law-search/search/flfgDetails?bbbs=ff8081818a21dc13018b425303b7086d",
+    "count": 306,
+    "ranges": "22-25,29,34,35,66-69,122-127,171-173",
+    "optional": true,
+    "official_docx": true,
+    "sha256": "c661a29883a51e4b0eb3695cdd260f3c3b46455466ec837ee625e378e59a80a9"
+  },
+  {
+    "title": "中华人民共和国反电信网络诈骗法",
+    "category": "法律",
+    "url": "https://flk.npc.gov.cn/law-search/search/flfgDetails?bbbs=ff80818182cf5c220182fd54401023d6",
+    "count": 50,
+    "ranges": "14-20,30-33,38-42",
+    "optional": true,
+    "official_docx": true,
+    "sha256": "7f877f44dac8d79988115df2930ac812ec35bd31d9260505433d6df2b8c92681"
+  },
+  {
+    "title": "中华人民共和国个人信息保护法",
+    "category": "法律",
+    "url": "https://flk.npc.gov.cn/law-search/search/flfgDetails?bbbs=ff8081817b6472a3017b656cc2040044",
+    "count": 74,
+    "ranges": "4-9,13-17,23-25,28-31,44-50,66,69",
+    "optional": true,
+    "official_docx": true,
+    "sha256": "9c5585f7a7bb06e5e2212812a972ae88c49c48ce360e3a3a0f9adc789fe0f538"
+  },
+  {
+    "title": "中华人民共和国刑法",
+    "category": "法律",
+    "url": "https://flk.npc.gov.cn/law-search/search/flfgDetails?bbbs=ff808181796a636a0179822a19640c92",
+    "count": 452,
+    "ranges": "264",
+    "optional": true,
+    "official_docx": true,
+    "sha256": "d7d116f822984a500a5a086dac9354d23f1a6e7a7eaacf1a879a488431986483"
+  },
+  {
+    "title": "中华人民共和国著作权法",
+    "category": "法律",
+    "url": "https://flk.npc.gov.cn/law-search/search/flfgDetails?bbbs=ff808081752b7d430175e4766bab1557",
+    "count": 67,
+    "ranges": "2,3,11-14,18-19,22-24,52-54",
+    "optional": true,
+    "official_docx": true,
+    "sha256": "50db7d292c8fd2e54de7102af81763f1a0844fc8d959efb0e1e90e04ce2ed74b"
+  },
+  {
+    "title": "中华人民共和国专利法",
+    "category": "法律",
+    "url": "https://flk.npc.gov.cn/law-search/search/flfgDetails?bbbs=ff808081752b7d430175e4651cbd1547",
+    "count": 82,
+    "ranges": "2,11-12,22-25,39-45,64-66,71,74",
+    "optional": true,
+    "official_docx": true,
+    "sha256": "35dd11cbefae231d77e8ea07f25d047a683d21bf7f8cff572071b9d555028ecd"
+  },
+  {
+    "title": "北京市生活垃圾管理条例",
+    "category": "地方法规",
+    "url": "https://flk.npc.gov.cn/law-search/search/flfgDetails?bbbs=ff80808177e75f88017857d1e40c7657",
+    "count": 79,
+    "ranges": "1-5,33-36",
+    "optional": true,
+    "official_docx": true,
+    "sha256": "b3b79263adaaf650b081616bda085197ac6b3bf2f30a77864ae2ece114e81144"
+  },
+  {
+    "title": "住房公积金管理条例",
+    "category": "行政法规",
+    "url": "https://flk.npc.gov.cn/law-search/search/flfgDetails?bbbs=ff8081819ff54a6401a01df735565134",
+    "count": 50,
+    "ranges": "1-4,13-27,37-41",
+    "optional": true,
+    "official_docx": true,
+    "sha256": "09505ef09e4675d7fc056515e3f81469224e6665511ec030c1633a7f80077c3b"
+  },
+  {
+    "title": "中华人民共和国证券法",
+    "category": "法律",
+    "url": "https://flk.npc.gov.cn/law-search/search/flfgDetails?bbbs=ff80808171e9e18101727e32b94d7de6",
+    "count": 226,
+    "ranges": "50-55,63,78,85,95",
+    "optional": true,
+    "official_docx": true,
+    "sha256": "53db3eb8b457f75e58859f1b4e13168c07f1e2cda28d1371324d58fa711775a3"
+  },
+  {
+    "title": "中华人民共和国商标法",
+    "category": "法律",
+    "url": "https://flk.npc.gov.cn/law-search/search/flfgDetails?bbbs=ff8080816f135f46016f217645451b35",
+    "count": 73,
+    "ranges": "3,4,9,10,30,32,39,40,56-60,63,64",
+    "optional": true,
+    "official_docx": true,
+    "sha256": "5c6fba08eafad03e7a1e3cd02ced5376a1d569c6034bb345b3738c026ad06177"
+  },
+  {
+    "title": "上海市生活垃圾管理条例",
+    "category": "地方法规",
+    "url": "https://flk.npc.gov.cn/law-search/search/flfgDetails?bbbs=2c90e5bb692e81550169b27b26176aeb",
+    "count": 65,
+    "ranges": "1-5,23-26",
+    "optional": true,
+    "official_docx": true,
+    "sha256": "c22a547e103f6fcb7cf80bf3680443b4740b81d91f041cc0891f5486af71f2cb"
+  },
+  {
+    "title": "中华人民共和国刑事诉讼法",
+    "category": "法律",
+    "url": "https://flk.npc.gov.cn/law-search/search/flfgDetails?bbbs=ff8080816f135f46016f1d1b81b01351",
+    "count": 308,
+    "ranges": "12,34-39,67-73,82-86,91,112",
+    "optional": true,
+    "official_docx": true,
+    "sha256": "226a2a3e9a8478d5ea079134e21b13d2b776e6e714eafdc6d1278722a5ac2b74"
+  },
+  {
+    "title": "中华人民共和国保险法",
+    "category": "法律",
+    "url": "https://flk.npc.gov.cn/law-search/search/flfgDetails?bbbs=2c909fdd678bf17901678bf7c4060811",
+    "count": 185,
+    "ranges": "10-18,21-26,65",
+    "optional": true,
+    "official_docx": true,
+    "sha256": "63140cd01c9bfccd7f81e9486075bb58d2983b7f49e6be8a20e7b1c9a092e92b"
+  },
+  {
+    "title": "中华人民共和国税收征收管理法",
+    "category": "法律",
+    "url": "https://flk.npc.gov.cn/law-search/search/flfgDetails?bbbs=2c909fdd678bf17901678bf78cff0785",
+    "count": 94,
+    "ranges": "25-27,31-32,51-52,63",
+    "optional": true,
+    "official_docx": true,
+    "sha256": "76692813e5960dbda8588b46bab25c2ce446817c5ee6c76b929646311ad6deef"
+  },
+  {
+    "title": "中华人民共和国国家赔偿法",
+    "category": "法律",
+    "url": "https://flk.npc.gov.cn/law-search/search/flfgDetails?bbbs=2c909fdd678bf17901678bf74c26069f",
+    "count": 42,
+    "ranges": "2-9,13-14,17-19,32-35",
+    "optional": true,
+    "official_docx": true,
+    "sha256": "fd3951d79ed8a4f69081774a9ba732892fb3f8a175c122e81ee06f2bcaf0fc37"
+  },
+  {
+    "title": "中华人民共和国企业破产法",
+    "category": "法律",
+    "url": "https://flk.npc.gov.cn/law-search/search/flfgDetails?bbbs=2c909fdd678bf17901678bf63c7c0343",
+    "count": 136,
+    "ranges": "2,7-10,43-49,109-115",
+    "optional": true,
+    "official_docx": true,
+    "sha256": "e52846a0d230c42ba22cf0e0f834cd115d7ed9a55f701b59c8a67993bd9d1049"
+  },
+  {
+    "title": "中华人民共和国生态环境法典",
+    "category": "法律",
+    "url": "https://flk.npc.gov.cn/law-search/search/flfgDetails?bbbs=96630961659b4d87a65b7b1c595097fa",
+    "count": 1242,
+    "ranges": "1-8,139-148,1073-1076,1242",
+    "optional": true,
+    "official_docx": true,
+    "sha256": "3406aed023cd603beda96cc11d3b2ff77abeb76d509ae1221ce65d5b43caa059"
+  },
+  {
+    "title": "中华人民共和国道路运输条例",
+    "category": "行政法规",
+    "url": "https://flk.npc.gov.cn/law-search/search/flfgDetails?bbbs=ff8081819ff54ab801a0ae6d55d22b6e",
+    "count": 82,
+    "ranges": "7-11,21-25",
+    "optional": true,
+    "official_docx": true,
+    "sha256": "1ce03826c2eec2e111c5a82ea1dd89aa8ec7e90d7d21417040cd441ba8c9a4ec"
+  },
+  {
+    "title": "中华人民共和国食品安全法",
+    "category": "法律",
+    "url": "https://flk.npc.gov.cn/law-search/search/flfgDetails?bbbs=7b5a76d0461745a08d3f964916b87ef3",
+    "count": 154,
+    "ranges": "34,35,67,68,71,148-150",
+    "optional": true,
+    "official_docx": true,
+    "sha256": "998a67f8af85c31de26d64320cf4c7730385d688a490da6e1b4f502e09d3273d"
+  },
+  {
+    "title": "中华人民共和国治安管理处罚法",
+    "category": "法律",
+    "url": "https://flk.npc.gov.cn/law-search/search/flfgDetails?bbbs=ff80818197af9ccc0197b159c38a0408",
+    "count": 144,
+    "ranges": "1-12,19-24,42-44,50-52",
+    "optional": true,
+    "official_docx": true,
+    "sha256": "36f0c5ba93160f703d114d4cb3668cd2750230b75eb282fec48bd4a45f9b4e16"
+  },
+  {
+    "title": "中华人民共和国反不正当竞争法",
+    "category": "法律",
+    "url": "https://flk.npc.gov.cn/law-search/search/flfgDetails?bbbs=ff808181971552b40197b1016efc5437",
+    "count": 41,
+    "ranges": "2,6-12,17-19",
+    "optional": true,
+    "official_docx": true,
+    "sha256": "c368fd3c3e162d29efc0769f2e6ef12f7487c4b47fd970f6b9f6a00f3e896164"
+  }
+]

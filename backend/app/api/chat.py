@@ -39,14 +39,19 @@ def chat_endpoint(req: ChatRequest, user: dict = Depends(get_current_user)) -> C
             scene=req.scene,
             skip_slots=skip_slots,
         )
+    except AppError:
+        raise
     except ValueError as exc:
-        raise AppError(str(exc), 404) from exc
+        if str(exc) == "会话不存在":
+            raise AppError("会话不存在，请新建咨询后重试。", 404) from exc
+        raise AppError("暂时无法处理这条咨询，请稍后重试。", 503) from exc
     except Exception as exc:  # noqa: BLE001
-        raise AppError(f"处理失败: {exc}", 500) from exc
+        raise AppError("咨询服务暂时不可用，请稍后重试。", 503) from exc
 
     return ChatResponse(
         session_id=sid,
         answer=result.answer,
+        answer_sections=result.answer_sections,
         mode=result.mode,
         sources=result.sources,
         disclaimer=result.disclaimer,

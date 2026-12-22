@@ -1,7 +1,7 @@
 {
   "version": 1,
   "target_citation_hit_rate": 0.9,
-  "note": "七场景各 5 题；expected_laws 为检索命中标题应包含的关键词（子串匹配）。先跑检索命中率；--live 可走完整问答（需 API Key）。",
+  "note": "七场景各 5 题。expected_laws 按法名子串匹配，统计检索标题命中率，未评测生成答案。",
   "items": [
     {"id": "labor-01", "scene": "劳动用工", "question": "公司拖欠工资两个月，已经签了劳动合同，怎么维权？", "expected_laws": ["劳动合同法", "劳动争议"], "expected_articles": ["第八十五条"]},
     {"id": "labor-02", "scene": "劳动用工", "question": "未签劳动合同工作满一年，能否主张二倍工资？", "expected_laws": ["劳动合同法"], "expected_articles": ["第八十二条"]},

@@ -1,27 +1,24 @@
 """管理后台 API 测试：非 admin 403、admin 可访问。"""
 from __future__ import annotations
 
+import json
 import uuid
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import app
+
+pytestmark = pytest.mark.mysql
 
 
-@pytest.fixture()
-def client() -> TestClient:
-    return TestClient(app)
-
-
-def _register(client: TestClient, prefix: str = "adm") -> str:
+def _register(client: TestClient, prefix: str = "adm") -> tuple[str, str]:
     name = f"{prefix}_{uuid.uuid4().hex[:8]}"
     resp = client.post("/api/auth/register", json={"username": name, "password": "abc12345"})
     assert resp.status_code == 200, resp.text
     return name, resp.json()["token"]
 
 
-def _create_admin(client: TestClient) -> str:
+def _create_admin(client: TestClient, *permissions: str) -> tuple[str, str]:
     """动态创建管理员并返回 token（密码随机，不依赖预设账号）。"""
     from app.repositories import database as db
 
@@ -30,10 +27,11 @@ def _create_admin(client: TestClient) -> str:
     resp = client.post("/api/auth/register", json={"username": name, "password": pwd})
     assert resp.status_code == 200, resp.text
     user_id = resp.json()["user_id"]
-    db.execute("UPDATE users SET role = 'admin' WHERE id = ?", (user_id,))
+    db.execute("UPDATE users SET role = 'admin', admin_perms = ? WHERE id = ?",
+               (json.dumps(permissions), user_id))
     resp = client.post("/api/auth/login", json={"username": name, "password": pwd})
     assert resp.status_code == 200, resp.text
-    return resp.json()["token"]
+    return name, resp.json()["token"]
 
 
 def test_admin_api_requires_admin(client: TestClient) -> None:
@@ -48,12 +46,12 @@ def test_admin_api_requires_admin(client: TestClient) -> None:
 
 def test_admin_api_works_for_admin(client: TestClient) -> None:
     # 动态创建管理员登录
-    token = _create_admin(client)
+    name, token = _create_admin(client, "users", "stats", "status")
 
     r1 = client.get("/api/admin/users", headers={"Authorization": f"Bearer {token}"})
     assert r1.status_code == 200
     users = r1.json()["users"]
-    assert any(u["username"] == "admin" and u["role"] == "admin" for u in users)
+    assert any(u["username"] == name and u["role"] == "admin" for u in users)
 
     r2 = client.get("/api/admin/stats", headers={"Authorization": f"Bearer {token}"})
     assert r2.status_code == 200
@@ -62,6 +60,7 @@ def test_admin_api_works_for_admin(client: TestClient) -> None:
     r3 = client.get("/api/admin/status", headers={"Authorization": f"Bearer {token}"})
     assert r3.status_code == 200
     assert "chat_model" in r3.json()
+    assert client.get("/api/admin/backup/list", headers={"Authorization": f"Bearer {token}"}).status_code == 403
 
 
 def test_backup_api_requires_admin(client: TestClient) -> None:
@@ -73,7 +72,7 @@ def test_backup_api_requires_admin(client: TestClient) -> None:
 
 def test_backup_create_list_restore_delete(client: TestClient) -> None:
     """快照 API 全流程：创建 → 列表 → 恢复 → 删除。"""
-    token = _create_admin(client)
+    _, token = _create_admin(client, "backups")
     h = {"Authorization": f"Bearer {token}"}
 
     # 创建

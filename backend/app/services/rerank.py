@@ -6,19 +6,25 @@ import logging
 import re
 
 from app.core.config import settings
+from app.services.citation_verify import ARTICLE_REFERENCE_RE
+from app.services.legal_topics import ranking_hints, related_terms, topics
+from app.services.reading_guides import match_guide
 
 logger = logging.getLogger("service.rerank")
+
+_COMMON = frozenset("可以 应当 是否 能否 需要 如何 要求 哪些 什么 怎么 一个 依法 规定".split())
 
 _LAW_RE = re.compile(r"([\u4e00-\u9fff]{2,12}(?:法|条例|办法|规定|细则|规章))")
 _ART_RE = re.compile(r"第([一二三四五六七八九十百千0-9]+)([条款章])")
 
 
-def _heuristic_score(query: str, doc: dict) -> float:
+def _heuristic_score(query: str, doc: dict, terms: tuple[str, ...] | None = None) -> float:
     """无模型重排：关键词重叠 + 条款/效力加分 + RRF 分。"""
     q = query.lower()
     title = (doc.get("title") or "").lower()
     article = (doc.get("article") or "").lower()
-    text = (doc.get("text") or "")[:400].lower()
+    raw = doc.get("text") or ""
+    text = (raw[:400] if terms is None else raw).lower()
     blob = f"{title} {article} {text}"
 
     score = float(doc.get("rrf_score") or 0.0) * 10.0
@@ -35,18 +41,44 @@ def _heuristic_score(query: str, doc: dict) -> float:
     elif doc.get("effective_status") == "已废止":
         score -= 1.0
 
-    q_tokens = set(re.findall(r"[\u4e00-\u9fff]{2,}", q))
-    d_tokens = set(re.findall(r"[\u4e00-\u9fff]{2,}", blob))
-    if q_tokens:
-        score += 2.0 * len(q_tokens & d_tokens) / max(len(q_tokens), 1)
+    if terms is None:
+        # 没有经正文核对的主题词时，保留原有知识库的打分规则。
+        q_tokens = set(re.findall(r"[\u4e00-\u9fff]{2,}", q))
+        d_tokens = set(re.findall(r"[\u4e00-\u9fff]{2,}", blob))
+        if q_tokens:
+            score += 2.0 * len(q_tokens & d_tokens) / len(q_tokens)
+        return score
+
+    # 同一批候选统一按短语计分，只有经核对的条款能获得主题词加分。
+    matched = [term for term in terms if term in q]
+    if matched:
+        score += min(1.5, 0.18 * max(map(len, matched)) + 0.18 * (len(matched) - 1))
+    score += min(0.32, 0.14 * sum(term in text for term in related_terms(q)))
+    # 按短语覆盖度计分，避免把一个无空格的中文问句当作一个词。
+    parts = set(re.findall(r"(?=([\u4e00-\u9fff]{2}))", q)) - _COMMON
+    if parts:
+        score += 0.48 * sum(term in text for term in parts) / len(parts)
     return score
 
 
 def _heuristic_rerank(query: str, candidates: list[dict], top_k: int) -> list[dict]:
     scored = []
-    for c in candidates:
+    labels = [topics(c.get("title"), c.get("article"), c.get("text") or "") for c in candidates]
+    use_topics = any(labels)
+    # 口语提示仅影响经过正文核对的主题，具名条号查询保持原有优先级。
+    infer = use_topics and not ARTICLE_REFERENCE_RE.search(query)
+    hints = ranking_hints(query) if infer else set()
+    clauses = re.split(r"[，,。！？?!；;]", query.rstrip("，,。！？?!；; ")) if infer else []
+    focus = clauses[-1] if len(clauses) > 1 else ""
+    for c, terms in zip(candidates, labels):
         row = dict(c)
-        row["rerank_score"] = _heuristic_score(query, row)
+        row["rerank_score"] = _heuristic_score(query, row, terms if use_topics else None)
+        if match_guide(query, row):
+            row["rerank_score"] += 0.65
+        if hints.intersection(terms):
+            row["rerank_score"] += 0.48
+        elif focus and any(len(term) >= 3 and term in focus for term in terms):
+            row["rerank_score"] += 0.24
         scored.append(row)
     scored.sort(key=lambda x: x["rerank_score"], reverse=True)
     return scored[:top_k]

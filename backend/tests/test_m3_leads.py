@@ -6,15 +6,10 @@ import uuid
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import app
 from app.repositories import database as db
 from app.repositories import leads as lead_repo
 from app.repositories.leads import mask_contact, match_score
 
-
-@pytest.fixture()
-def client() -> TestClient:
-    return TestClient(app)
 
 
 def _register(client: TestClient, prefix: str = "u") -> tuple[str, int]:
@@ -33,7 +28,7 @@ def _approve_lawyer(client: TestClient, token: str, uid: int, *, region: str, sp
         headers=headers,
     )
     assert resp.status_code == 200, resp.text
-    db.execute("UPDATE users SET role = 'admin' WHERE id = ?", (uid,))
+    db.execute("UPDATE users SET role = 'admin', admin_perms = ? WHERE id = ?", ('["lawyers"]', uid))
     resp = client.post(
         f"/api/admin/lawyer/{uid}/review",
         json={"approve": True, "reason": ""},
@@ -41,7 +36,7 @@ def _approve_lawyer(client: TestClient, token: str, uid: int, *, region: str, sp
     )
     assert resp.status_code == 200, resp.text
     # 审核后仍是 admin；再标回 lawyer 角色以便贴近真实（admin 也可写）
-    db.execute("UPDATE users SET role = 'lawyer' WHERE id = ?", (uid,))
+    db.execute("UPDATE users SET role = 'lawyer', admin_perms = '[]' WHERE id = ?", (uid,))
 
 
 def test_mask_contact() -> None:
@@ -55,6 +50,7 @@ def test_match_score_scene_and_region() -> None:
     assert match_score(lead, ["婚姻家事"], "上海市") < 5.0
 
 
+@pytest.mark.mysql
 def test_lead_closed_loop(client: TestClient) -> None:
     # 用户发需求
     u_token, u_uid = _register(client, "cu")
@@ -153,6 +149,7 @@ def test_lead_closed_loop(client: TestClient) -> None:
     assert len(resp.json()["events"]) >= 4
 
 
+@pytest.mark.mysql
 def test_owner_cannot_claim_own(client: TestClient) -> None:
     token, uid = _register(client, "own")
     _approve_lawyer(client, token, uid, region="上海市", specs=["房屋租赁"])
@@ -165,6 +162,7 @@ def test_owner_cannot_claim_own(client: TestClient) -> None:
             "scene": "房屋租赁",
             "region": "上海市浦东新区",
             "contact": "13900001111",
+            "publish": True,
         },
         headers=headers,
     )
@@ -174,7 +172,8 @@ def test_owner_cannot_claim_own(client: TestClient) -> None:
     assert resp.status_code == 400
 
 
-def test_tables_exist() -> None:
+@pytest.mark.mysql
+def test_tables_exist(client: TestClient) -> None:
     assert db.query_one("SHOW TABLES LIKE 'leads'") is not None
     assert db.query_one("SHOW TABLES LIKE 'lead_events'") is not None
     # 烟测仓储

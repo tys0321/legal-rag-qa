@@ -1,6 +1,8 @@
 """检索产品化 API：法规检索 / 类案检索（真实向量链路）。"""
 from __future__ import annotations
 
+import logging
+
 from fastapi import APIRouter, Depends, Query
 
 from app.core.auth import get_current_user
@@ -8,7 +10,9 @@ from app.core.errors import AppError
 from app.repositories.vector_store import get_store
 from app.schemas.search import CaseHitOut, CaseSearchOut, LawHitOut, LawSearchOut
 from app.services.hybrid_retrieve import hybrid_search
+from app.services.effective import normalize_hit
 from app.services.lexical_kb import lexical_search
+from app.services.library_search import supplement
 
 router = APIRouter(prefix="/api", tags=["search"])
 
@@ -45,18 +49,13 @@ def search_laws(
     if not query:
         raise AppError("检索词不能为空", 400)
 
-    store = get_store()
-    store.load()
-    backend = "hybrid"
     try:
-        hits = hybrid_search(query, top_k=top_k) if store.stats().get("chunk_count", 0) else []
-    except Exception:  # noqa: BLE001
-        hits = []
-    if hits and hits[0].get("match") == "lexical":
-        backend = "lexical"
-    elif not hits:
+        hits = hybrid_search(query, top_k=top_k)
+    except Exception as exc:
+        logging.getLogger("app").warning("法规检索降级为词面检索 (%s)", type(exc).__name__)
         hits = lexical_search(query, top_k=top_k)
-        backend = "lexical"
+    hits = supplement(query, hits, top_k)
+    backend = "lexical" if not hits or hits[0].get("match") == "lexical" else "hybrid"
     items = [
         LawHitOut(
             id=h.get("id") or "",
@@ -71,11 +70,12 @@ def search_laws(
             rrf_score=h.get("rrf_score"),
             effective_status=h.get("effective_status") or "",
             effective_detail=h.get("effective_detail") or "",
+            effective_id=h.get("effective_id") or "",
             bian=h.get("bian") or "",
             chapter=h.get("chapter") or "",
             section=h.get("section") or "",
         )
-        for h in hits
+        for h in map(normalize_hit, hits)
     ]
     return LawSearchOut(query=query, backend=backend, total=len(items), items=items)
 
@@ -94,6 +94,7 @@ def search_cases(
     store = get_store()
     store.load()
     hits = store.search_cases(query, top_k=top_k)
+    hits = supplement(query, hits, top_k, cases=True)
     items = [
         CaseHitOut(
             id=h.get("id") or "",
@@ -110,7 +111,7 @@ def search_cases(
     ]
     return CaseSearchOut(
         query=query,
-        backend="vector_cases",
+        backend="hybrid_cases" if any(h.get("match") == "local_fts" for h in hits) else "vector_cases",
         total=len(items),
         notice=_CASE_NOTICE,
         items=items,

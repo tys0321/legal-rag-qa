@@ -3,34 +3,39 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
-import pytest
 from fastapi.testclient import TestClient
 
-from app.core.auth import get_current_user
-from app.main import app
+
+def test_failed_review_keeps_full_input_and_does_not_save(tool_client: TestClient):
+    text = "甲" * 19996 + "末条约定"
+    with (
+        patch("app.services.contract_review.get_store") as store,
+        patch("app.services.contract_review.chat", side_effect=RuntimeError("offline")) as model,
+        patch("app.api.contracts_api.save_record") as save,
+        patch("app.api.contracts_api.link_record") as link,
+    ):
+        store.return_value.search.return_value = []
+        resp = tool_client.post("/api/contracts/review", json={"title": "示例", "text": text})
+        assert resp.status_code == 200
+        assert "末条约定" in str(model.call_args)
+        body = resp.json()
+        assert not body["available"] and body["status"] == "fallback" and not body["findings"]
+        assert not body.get("record_id")
+        save.assert_not_called()
+        link.assert_not_called()
+        assert tool_client.post("/api/contracts/review", json={"title": "示例", "text": "   "}).status_code == 422
 
 
-@pytest.fixture()
-def client() -> TestClient:
-    app.dependency_overrides[get_current_user] = lambda: {
-        "id": 1,
-        "username": "tester",
-        "role": "user",
-    }
-    with TestClient(app) as c:
-        yield c
-    app.dependency_overrides.clear()
 
-
-def test_status_open(client: TestClient) -> None:
-    resp = client.get("/api/contracts/review/status")
+def test_status_open(tool_client: TestClient) -> None:
+    resp = tool_client.get("/api/contracts/review/status")
     assert resp.status_code == 200
     body = resp.json()
     assert body["available"] is True
     assert body["status"] == "active"
 
 
-def test_review_returns_draft(client: TestClient) -> None:
+def test_review_returns_draft(tool_client: TestClient) -> None:
     md = """## 风险点
 - 违约金过高
 
@@ -60,7 +65,7 @@ def test_review_returns_draft(client: TestClient) -> None:
         patch("app.services.contract_review.chat", return_value=md),
     ):
         store.return_value.search.return_value = hits
-        resp = client.post(
+        resp = tool_client.post(
             "/api/contracts/review",
             json={"title": "租赁合同", "text": "甲方乙方约定租金与违约金。", "focus": "违约金"},
         )

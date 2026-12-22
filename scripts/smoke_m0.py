@@ -17,16 +17,16 @@ sys.path.insert(0, str(ROOT / "backend"))
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app.main import app  # noqa: E402
-from app.repositories import database as db  # noqa: E402
 
 
 def main() -> int:
-    print("1) init_db + ping ...")
-    db.init_db()
-    assert db.ping(), "MySQL ping 失败"
-    print("   MySQL OK")
+    with TestClient(app) as client:
+        return smoke(client)
 
-    client = TestClient(app)
+
+def smoke(client: TestClient) -> int:
+    print("1) GET /api/ready ...")
+    assert client.get("/api/ready").status_code == 200, "MySQL 初始化或连接失败"
     print("2) GET /api/health ...")
     r = client.get("/api/health")
     assert r.status_code == 200, r.text

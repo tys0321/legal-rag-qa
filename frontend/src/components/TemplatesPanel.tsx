@@ -1,307 +1,147 @@
 // 文书模板：选模板 → 填槽位 → 预览 / 回看历史
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
-import type { TemplateDetail, TemplateFillResult, TemplateSummary } from "../api/types";
+import type { TemplateFillResult, TemplateSummary } from "../api/types";
 import WorkHistory from "./WorkHistory";
 import ExportButtons from "./ExportButtons";
 import MarkdownDoc from "./MarkdownDoc";
-import { looksLikePhoneField, phoneError } from "../utils/validation";
+import CaseTemplateEditor from "./CaseTemplateEditor";
+import { findTemplates, type TemplateValues } from "../utils/templateLibrary";
+import TemplateForm from "./TemplateForm";
+import "../styles/templateLibrary.css";
 
 interface Props {
+  caseId?: number;
   audience?: string;
   title?: string;
+  prefill?: { templateId: string; values: Record<string, string> };
+  onGenerated?: () => void;
+  onDirty?: (dirty: boolean) => void;
 }
 
 type FillPayload = TemplateFillResult & {
   filled_fields?: Record<string, string>;
 };
 
-export default function TemplatesPanel({ audience, title }: Props) {
-  const [items, setItems] = useState<TemplateSummary[]>([]);
-  const [watermark, setWatermark] = useState("");
-  const [selectedId, setSelectedId] = useState("");
-  const [detail, setDetail] = useState<TemplateDetail | null>(null);
-  const [values, setValues] = useState<Record<string, string>>({});
-  const [result, setResult] = useState<FillPayload | null>(null);
-  const [activeRecordId, setActiveRecordId] = useState<number | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
-  const [fieldErrs, setFieldErrs] = useState<Record<string, string>>({});
+export default function TemplatesPanel(props: Props) {
+  const { caseId, prefill, onGenerated } = props;
+  if (caseId && prefill) {
+    return <CaseTemplateEditor key={`${caseId}-${prefill.templateId}`} caseId={caseId}
+      templateId={prefill.templateId} initial={prefill.values} onClean={onGenerated} />;
+  }
+  return <TemplateLibrary key={props.audience || "user"} {...props} />;
+}
+
+
+type Draft = { values: TemplateValues; dirty: boolean };
+
+function TemplateLibrary({ audience = "user", title, prefill, onGenerated, onDirty }: Props) {
+  const [items, setItems] = useState<TemplateSummary[]>();
+  const [selectedId, setSelectedId] = useState(prefill?.templateId || "");
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("");
+  const [drafts, setDrafts] = useState<Record<string, Draft>>(() => prefill
+    ? { [prefill.templateId]: { values: prefill.values, dirty: false } } : {});
+  const [history, setHistory] = useState<{ id: number; result: FillPayload }>();
+  const [revision, setRevision] = useState(0);
   const [tick, setTick] = useState(0);
-  const previewRef = useRef<HTMLDivElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const editor = useRef<HTMLDivElement>(null);
+  const historyPreview = useRef<HTMLDivElement>(null);
+  const dirty = Object.values(drafts).some(draft => draft.dirty);
+
+  useEffect(() => { onDirty?.(dirty); }, [onDirty, dirty]);
+  useEffect(() => () => onDirty?.(false), [onDirty]);
 
   useEffect(() => {
-    api
-      .listTemplates(audience)
-      .then((res) => {
-        setItems(res.items);
-        setWatermark(res.watermark);
-        setSelectedId(res.items[0]?.id || "");
-      })
-      .catch((e) => setErr(e instanceof Error ? e.message : "加载失败"));
-  }, [audience]);
-
-  useEffect(() => {
-    if (!selectedId) return;
-    setBusy(true);
-    setErr("");
-    api
-      .getTemplate(selectedId)
-      .then((d) => {
-        setDetail(d);
-        setValues((prev) => {
-          const init: Record<string, string> = {};
-          d.fields.forEach((f) => {
-            init[f.key] = prev[f.key] || "";
-          });
-          return init;
-        });
-      })
-      .catch((e) => {
-        setDetail(null);
-        setErr(e instanceof Error ? e.message : "加载模板失败");
-      })
-      .finally(() => setBusy(false));
-  }, [selectedId]);
-
-  const validateFields = (): boolean => {
-    if (!detail) return false;
-    const next: Record<string, string> = {};
-    const junk = /^(没理由|无|测试|asdf|xxx+|地球|火星|123+|111+)$/i;
-
-    for (const f of detail.fields) {
-      const v = (values[f.key] || "").trim();
-      if (f.required && v.length < 2) {
-        next[f.key] = "请认真填写（至少 2 字）";
-        continue;
-      }
-      if (f.required && junk.test(v)) {
-        next[f.key] = "请勿填写无效占位内容";
-        continue;
-      }
-      if (f.key.includes("address") && v && v.length < 4) {
-        next[f.key] = "地址过短，请写到街道/门牌";
-        continue;
-      }
-      if ((f.key.includes("facts") || f.key.includes("claims") || f.key === "claims") && v && v.length < 8) {
-        next[f.key] = "请写具体一些（至少 8 字）";
-        continue;
-      }
-      if (looksLikePhoneField(f.key, f.label) && v) {
-        const pe = phoneError(v, false);
-        if (pe) next[f.key] = pe;
-      }
-    }
-    setFieldErrs(next);
-    return Object.keys(next).length === 0;
-  };
-
-  const canGenerate = useMemo(() => {
-    if (!detail) return false;
-    return detail.fields
-      .filter((f) => f.required)
-      .every((f) => (values[f.key] || "").trim().length >= 2);
-  }, [detail, values]);
-
-  const showPreview = (payload: FillPayload, recordId: number | null = null) => {
-    if (!payload?.markdown) {
-      setErr("记录中没有可预览的文书内容");
-      return;
-    }
-    setResult(payload);
-    setActiveRecordId(recordId);
-    if (payload.id) setSelectedId(String(payload.id));
-    if (payload.filled_fields && typeof payload.filled_fields === "object") {
-      setValues((prev) => ({ ...prev, ...payload.filled_fields }));
-    }
-    requestAnimationFrame(() => {
-      previewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (prefill) return;
+    let cancelled = false;
+    api.listTemplates(audience).then(res => {
+      if (cancelled) return;
+      setItems(res.items);
+      setSelectedId(res.items[0]?.id || "");
+    }).catch(e => {
+      if (!cancelled) setError(e instanceof Error ? e.message : "加载模板失败");
     });
-  };
+    return () => { cancelled = true; };
+  }, [audience, prefill]);
 
-  const generate = async () => {
-    if (!selectedId || !detail) return;
-    if (!validateFields()) {
-      setErr("请按提示修正标红字段后再生成");
-      return;
-    }
-    setBusy(true);
-    setErr("");
-    try {
-      const res = await api.fillTemplate(selectedId, values);
-      const payload: FillPayload = { ...res, filled_fields: { ...values } };
-      setResult(payload);
-      setActiveRecordId(null);
-      setTick((n) => n + 1);
-      requestAnimationFrame(() => {
-        previewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-      if (res.missing_required?.length) {
-        window.dispatchEvent(
-          new CustomEvent("app:toast", {
-            detail: { message: `仍有必填项未填：${res.missing_required.join(", ")}`, type: "warn" },
-          }),
-        );
-      }
-    } catch (e) {
-      setResult(null);
-      setErr(e instanceof Error ? e.message : "生成失败");
-    } finally {
-      setBusy(false);
-    }
-  };
+  function selectTemplate(id: string) {
+    setSelectedId(id);
+    requestAnimationFrame(() => editor.current?.scrollIntoView({ block: "start" }));
+  }
 
-  const copyMd = async () => {
-    if (!result?.markdown) return;
-    try {
-      await navigator.clipboard.writeText(result.markdown);
-      window.dispatchEvent(
-        new CustomEvent("app:toast", { detail: { message: "已复制 Markdown", type: "success" } }),
-      );
-    } catch {
-      window.dispatchEvent(
-        new CustomEvent("app:toast", { detail: { message: "复制失败", type: "error" } }),
-      );
-    }
-  };
+  function restore(result: FillPayload) {
+    const { id, filled_fields } = result;
+    if (!filled_fields || busy) return;
+    if (drafts[id]?.dirty && !window.confirm("继续填写历史记录会替换这份模板中未保存的内容。确定继续吗？")) return;
+    setDrafts(prev => ({ ...prev, [id]: { values: filled_fields, dirty: false } }));
+    setRevision(n => n + 1);
+    setQuery("");
+    setCategory("");
+    setHistory(undefined);
+    selectTemplate(id);
+  }
 
+  const matches = findTemplates(items || [], query, category);
   return (
     <div className="lead-panel templates-panel">
       <h2>{title || "文书模板"}</h2>
-      <p className="muted">
-        选模板并填完带 * 的必填项后，点「生成文书草稿」。水印：
-        {watermark || "AI 生成草稿，须人工审核"}。手机号须为 11 位有效号码。
-      </p>
-      {err && <p className="form-msg error">{err}</p>}
-      <WorkHistory
-        kind="template"
-        tick={tick}
-        activeId={activeRecordId}
-        onOpen={(payload, meta) => showPreview(payload as unknown as FillPayload, meta.id)}
-      />
-
-      {result?.markdown && (
-        <div className="opinion-result template-history-preview" ref={previewRef}>
-          <div className="opinion-watermark">{result.watermark || watermark}</div>
-          <div className="lead-meta">
-            {result.name || "文书草稿"}
-            {result.category ? ` · ${result.category}` : ""}
-            {activeRecordId ? " · 历史记录" : " · 刚生成"}
-            · 预览
-          </div>
-          {result.missing_required && result.missing_required.length > 0 && (
-            <p className="form-msg error">
-              仍有未填项：{result.missing_required.join("、")}。请补全后重新生成。
-            </p>
-          )}
-          <MarkdownDoc markdown={result.markdown} className="template-preview-doc" />
-          <div className="btn-row">
-            <button type="button" className="btn-gold" onClick={() => void copyMd()}>
-              复制文本
-            </button>
-            <ExportButtons title={result.name || "文书草稿"} markdown={result.markdown} />
-            <button
-              type="button"
-              className="btn-ghost"
-              onClick={() => {
-                setResult(null);
-                setActiveRecordId(null);
-              }}
-            >
-              关闭预览
-            </button>
-          </div>
-        </div>
-      )}
-
-      {items.length === 0 && !err ? (
-        <p className="muted">{busy ? "模板加载中…" : "暂无可用模板"}</p>
-      ) : (
-        <div className="template-picker">
-          {items.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              className={`template-chip ${selectedId === t.id ? "active" : ""}`}
-              onClick={() => {
-                setSelectedId(t.id);
-                setResult(null);
-                setActiveRecordId(null);
-                setFieldErrs({});
-              }}
-            >
-              <span className="template-chip-name">{t.name}</span>
-              <span className="template-chip-cat">{t.category}</span>
-            </button>
-          ))}
-        </div>
-      )}
-
-      {detail && (
-        <div className="lawyer-form">
-          <p className="muted">{detail.description}</p>
-          {detail.fields.map((f) => (
-            <label key={f.key}>
-              {f.label}
-              {f.required ? " *" : ""}
-              {looksLikePhoneField(f.key, f.label) ? "（11 位手机号）" : ""}
-              {f.type === "textarea" ? (
-                <textarea
-                  value={values[f.key] || ""}
-                  onChange={(e) => {
-                    setValues((v) => ({ ...v, [f.key]: e.target.value }));
-                    setFieldErrs((fe) => {
-                      const n = { ...fe };
-                      delete n[f.key];
-                      return n;
-                    });
-                  }}
-                  rows={3}
-                  placeholder={f.placeholder || ""}
-                  className={fieldErrs[f.key] ? "input-invalid" : ""}
-                />
-              ) : (
-                <input
-                  value={values[f.key] || ""}
-                  onChange={(e) => {
-                    const raw = e.target.value;
-                    const next = looksLikePhoneField(f.key, f.label)
-                      ? raw.replace(/\D/g, "").slice(0, 11)
-                      : raw;
-                    setValues((v) => ({ ...v, [f.key]: next }));
-                    setFieldErrs((fe) => {
-                      const n = { ...fe };
-                      delete n[f.key];
-                      return n;
-                    });
-                  }}
-                  placeholder={
-                    looksLikePhoneField(f.key, f.label)
-                      ? "如：13800138000"
-                      : f.placeholder || ""
-                  }
-                  inputMode={looksLikePhoneField(f.key, f.label) ? "numeric" : undefined}
-                  maxLength={looksLikePhoneField(f.key, f.label) ? 11 : undefined}
-                  className={fieldErrs[f.key] ? "input-invalid" : ""}
-                />
-              )}
-              {fieldErrs[f.key] && <span className="field-error">{fieldErrs[f.key]}</span>}
-            </label>
-          ))}
-          <button
-            className="btn-primary"
-            type="button"
-            disabled={busy || !canGenerate}
-            onClick={() => void generate()}
-          >
-            {busy ? "生成中…" : "生成文书草稿"}
-          </button>
-          {!canGenerate && !busy && (
-            <p className="muted">请先填完所有带 * 的必填项，按钮才会可点。</p>
-          )}
-        </div>
-      )}
+      <p className="muted">选择文书，填写后预览。只有点击「保存到我的记录」才会保存填写内容。</p>
+      {!prefill && <>
+        <details className="tpl-history">
+          <summary>我的文书记录</summary>
+          <WorkHistory kind="template" tick={tick} activeId={history?.id} onOpen={(payload, meta) => {
+            setHistory({ id: meta.id, result: payload as unknown as FillPayload });
+            requestAnimationFrame(() => historyPreview.current?.scrollIntoView({ block: "start" }));
+          }} />
+          {history && <div className="tpl-history-preview" ref={historyPreview}>
+            <h3>{history.result.name} · 历史草稿</h3>
+            {history.result.markdown ? <>
+              <MarkdownDoc markdown={history.result.markdown} className="template-preview-doc" />
+              <ExportButtons title={history.result.name + "（草稿）"} markdown={history.result.markdown} />
+            </> : <p>记录中没有可预览的文书内容。</p>}
+            <div className="tpl-actions">
+              {history.result.filled_fields && items?.some(item => item.id === history.result.id) &&
+                <button type="button" className="btn-primary" disabled={busy} onClick={() => restore(history.result)}>继续填写</button>}
+              <button type="button" className="btn-ghost" onClick={() => setHistory(undefined)}>关闭历史预览</button>
+            </div>
+          </div>}
+        </details>
+        {error ? <p className="form-msg error" role="alert">{error}</p> : !items
+          ? <p className="muted">模板加载中…</p> : !items.length
+          ? <p className="muted">暂无可用模板</p> : <>
+            <div className="tpl-filters">
+              <input type="search" aria-label="搜索文书模板" placeholder="搜索文书名称、用途" value={query}
+                onChange={e => setQuery(e.target.value)} />
+              <select aria-label="文书分类" value={category} onChange={e => setCategory(e.target.value)}>
+                <option value="">全部分类</option>
+                {Array.from(new Set(items.map(item => item.category))).map(cat => <option key={cat}>{cat}</option>)}
+              </select>
+            </div>
+            <div className="template-picker">
+              {matches.map(item => (
+                <button key={item.id} type="button" disabled={busy} aria-pressed={item.id === selectedId}
+                  className={"template-chip" + (item.id === selectedId ? " active" : "")} onClick={() => selectTemplate(item.id)}>
+                  <span className="template-chip-name">{item.name}</span>
+                  <span className="template-chip-cat">{item.category} · {drafts[item.id]?.dirty ? "未保存" : item.field_count + " 项"}</span>
+                </button>
+              ))}
+            </div>
+            {!matches.length && <p className="muted" role="status">未找到匹配的模板，请换个关键词或分类。</p>}
+          </>}
+      </>}
+      <div ref={editor} className="tpl-editor" hidden={!prefill && !matches.some(item => item.id === selectedId)}>
+        {selectedId && <TemplateForm key={selectedId + "-" + revision} id={selectedId}
+          values={drafts[selectedId]?.values || {}} busy={busy} setBusy={setBusy}
+          onChange={(values, dirty) => setDrafts(prev => ({ ...prev, [selectedId]: { values, dirty } }))}
+          onSave={() => {
+            setTick(n => n + 1);
+            onGenerated?.();
+          }} />}
+      </div>
     </div>
   );
 }

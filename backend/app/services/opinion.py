@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from app.core.config import settings
 from app.repositories.vector_store import get_store
 from app.services.citation_verify import verify_answer
+from app.services.effective import answer_sources
 from app.services.llm import chat
 from app.services.risk import classify_risk
 
@@ -315,7 +316,7 @@ def generate_opinion(
 
     query = f"{scene} {question} {fact}".strip()
     store = get_store()
-    hits = store.search(query, top_k=settings.retrieve_top_k, min_score=settings.min_score)
+    hits = answer_sources(store.search(query, top_k=settings.retrieve_top_k, min_score=settings.min_score))
     context = _build_context(hits)
 
     prompt = PROMPTS[mode].format(

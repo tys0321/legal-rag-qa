@@ -1,7 +1,9 @@
 """文书模板请求/响应。"""
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from typing import Literal
+
+from pydantic import BaseModel, Field, StrictBool
 
 
 class TemplateField(BaseModel):
@@ -10,6 +12,13 @@ class TemplateField(BaseModel):
     type: str = "text"
     required: bool = False
     placeholder: str = ""
+    group: str = ""
+    example: str = ""
+
+
+class TemplateReference(BaseModel):
+    label: str
+    url: str
 
 
 class TemplateSummary(BaseModel):
@@ -22,6 +31,9 @@ class TemplateSummary(BaseModel):
 
 
 class TemplateDetail(BaseModel):
+    printable: bool = False
+    checklist: list[str] = Field(default_factory=list)
+    references: list[TemplateReference] = Field(default_factory=list)
     id: str
     name: str
     category: str = ""
@@ -42,7 +54,13 @@ class TemplateFillRequest(BaseModel):
     fields: dict[str, str] = Field(default_factory=dict, description="槽位键值")
 
 
+class TemplatePrintRequest(TemplateFillRequest):
+    format: Literal["docx", "pdf"]
+    confirmed: StrictBool
+
+
 class TemplateFillOut(BaseModel):
+    print_text: str = ""
     id: str
     name: str
     category: str = ""

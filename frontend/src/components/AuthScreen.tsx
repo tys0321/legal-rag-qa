@@ -36,7 +36,7 @@ export default function AuthScreen({ onAuthed }: Props) {
   const pwdIssues = mode === "register" ? passwordIssues(password) : [];
   const pwdOk = pwdIssues.length === 0;
   const confirmOk = confirm === password;
-  const allOk = nameOk && pwdOk && (mode === "login" || confirmOk);
+  const allOk = nameOk && !!password && pwdOk && (mode === "login" || confirmOk);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,9 +76,9 @@ export default function AuthScreen({ onAuthed }: Props) {
   return (
     <div className="auth-wrap">
       <div className="auth-card">
-        <div className="auth-logo">⚖️</div>
-        <h1>法律知识问答助手</h1>
-        <p className="auth-sub">基于 RAG 检索增强生成 · 引用可溯源</p>
+        <div className="auth-logo" aria-hidden="true" />
+        <h1>法律知识问答</h1>
+        <p className="auth-sub">咨询法律问题，核对法条，管理个人案件</p>
 
         <div className="auth-tabs">
           <button
@@ -104,7 +104,8 @@ export default function AuthScreen({ onAuthed }: Props) {
               onBlur={() => setTouched((t) => ({ ...t, username: true }))}
               placeholder="请输入用户名（至少 2 个字符）"
               className={showNameError ? "input-error" : ""}
-              autoFocus
+              autoComplete="username"
+              autoFocus={window.matchMedia("(pointer:fine)").matches}
             />
             {showNameError && (
               <span className="field-hint err-text">
@@ -117,6 +118,7 @@ export default function AuthScreen({ onAuthed }: Props) {
             密码
             <input
               type="password"
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               onBlur={() => setTouched((t) => ({ ...t, password: true }))}
@@ -137,6 +139,7 @@ export default function AuthScreen({ onAuthed }: Props) {
               确认密码
               <input
                 type="password"
+                autoComplete="new-password"
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
                 onBlur={() => setTouched((t) => ({ ...t, confirm: true }))}
@@ -149,7 +152,7 @@ export default function AuthScreen({ onAuthed }: Props) {
             </label>
           )}
 
-          {error && <div className="auth-error">{error}</div>}
+          {error && <div role="alert" className="auth-error">{error}</div>}
 
           <button className="btn-primary auth-btn" disabled={busy || !allOk}>
             {busy ? "请稍候…" : mode === "login" ? "登 录" : "注 册"}
@@ -157,7 +160,7 @@ export default function AuthScreen({ onAuthed }: Props) {
         </form>
 
         <p className="auth-foot">
-          ⚠️ AI 生成内容仅供参考，不构成正式法律意见。
+          AI 生成内容仅供参考，不构成正式法律意见。
         </p>
       </div>
     </div>

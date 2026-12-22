@@ -10,6 +10,10 @@ from app.core.auth import get_current_user, require_admin
 from app.main import app
 from app.repositories import database as db
 from app.repositories.sessions import SessionStore
+from app.schemas.chat import AnswerSectionOut
+from app.services.rag import RagResult
+
+pytestmark = pytest.mark.mysql
 
 
 def _as_user(user_id: int = 1, username: str = "tester", role: str = "user") -> None:
@@ -39,10 +43,7 @@ def _ensure_user(user_id: int = 1, username: str = "tester", role: str = "user")
 
 
 def test_feedback_flow(client: TestClient) -> None:
-    try:
-        db.init_db()
-    except Exception:
-        pytest.skip("MySQL 不可用")
+    db.init_db()
 
     _ensure_user(1, "tester", "user")
 
@@ -85,36 +86,36 @@ def test_feedback_flow(client: TestClient) -> None:
 
 
 def test_chat_returns_message_id(client: TestClient) -> None:
-    try:
-        db.init_db()
-    except Exception:
-        pytest.skip("MySQL 不可用")
+    db.init_db()
     _ensure_user(1, "tester", "user")
     _as_user(1, "tester", "user")
 
-    fake = type(
-        "R",
-        (),
-        {
-            "answer": "测试回答",
-            "mode": "fast",
-            "sources": [],
-            "disclaimer": "免责",
-            "routed_reason": "fast",
-            "related_cases": [],
-            "confidence": "medium",
-            "critic_issues": [],
-            "risk_level": "L3",
-            "risk_banner": "",
-            "force_lawyer_cta": False,
-            "scene": "",
-            "need_slots": [],
-            "waiting_for_slot": False,
-        },
-    )()
+    fake = RagResult(answer="测试回答", mode="fast", routed_reason="fast")
     with patch("app.api.chat.get_chat_service") as gs:
         svc = gs.return_value
         svc.ask.return_value = (fake, "abc123", 4242)
         resp = client.post("/api/chat", json={"message": "你好", "skip_slots": True})
     assert resp.status_code == 200
     assert resp.json()["message_id"] == 4242
+    assert resp.json()["answer_sections"] == []
+
+
+def test_consultation_sections_survive_session_reload(client: TestClient) -> None:
+    _ensure_user(1)
+    _as_user()
+    result = RagResult(
+        answer="**检索材料摘录**\n\n第一条 交接前核对编号[1]。",
+        answer_sections=[AnswerSectionOut(kind="excerpt", text="第一条 交接前核对编号[1]。", source_refs=[1])],
+        sources=[dict(id="a", doc_id="d", title="示例规定", category="模拟", article="第一条",
+                      text="第一条 交接前核对编号。", score=0.8)],
+    )
+    with patch("app.services.chat_service.answer", return_value=result):
+        reply = client.post("/api/chat", json={"message": "交接时如何核对编号？", "skip_slots": True})
+    assert reply.status_code == 200, reply.text
+    body = reply.json()
+    restored = client.get(f"/api/sessions/{body['session_id']}/messages")
+    assert restored.status_code == 200, restored.text
+    last = restored.json()["messages"][-1]
+    assert last["content"] == body["answer"]
+    assert last["metadata"]["answer_sections"] == body["answer_sections"]
+    assert last["metadata"]["sources"][0]["id"] == body["sources"][0]["id"]

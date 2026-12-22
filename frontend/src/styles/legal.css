@@ -1,0 +1,233 @@
+﻿.app.user-shell.visual-preview.legal-preview {
+  --primary: #15385e;
+  --primary-dark: #102844;
+  --primary-light: #e9f0fa;
+  --teal: #285486;
+  --bg: #f4f6fa;
+  --text: #172c46;
+  --text-2: #5e6c80;
+  --gold: #c99a57;
+  --border: #dfe5ed;
+  --sidebar-active: #e6edf6;
+  --user-bubble: #16375e;
+  --display: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --cover: linear-gradient(112deg,#0c213c,#16395e 74%,#102844);
+  --lift: 0 5px 16px #17335509,0 1px 3px #17335506;
+  & :focus-visible { outline-color: #a47533; }
+  & button { touch-action: manipulation; }
+  & .sidebar, & .sidebar-user { background: #fff; border-color: var(--border); }
+  & .sidebar-title { font: 650 18px/1.5 var(--display); color: var(--primary-dark); }
+  & .sidebar-brand .logo { background: url("./mark.svg") center / contain no-repeat; border: 0; }
+  & .sidebar-brand .logo .consult-icon { display: none; }
+  & .msg.user .avatar { color: white; }
+  & .msg.ai .avatar { color: var(--primary); }
+  & .sidebar-nav-item, & .chat-item-title, & .user-name { color: #33465c; }
+  & .sidebar-nav-item .consult-icon, & .sidebar-nav-label, & .chat-toolbar-mini,
+  & .sidebar-empty, & .chat-item-meta, & .sidebar-user button { color: var(--text-2); }
+  & .sidebar-nav-item.active, & .sidebar-nav-item.active .consult-icon,
+  & .sidebar-nav-item:hover, & .chat-item:is(:hover,.active,.selected), & .sidebar .user-avatar {
+    color: var(--primary);
+    background: var(--primary-light);
+  }
+  & .sidebar-ask { border-color: var(--border); }
+  & .btn-primary, & .ink-new { background: var(--primary); border-radius: 8px; }
+  & :is(.ink-new,.btn-primary):hover:not(:disabled) { background: #204974; }
+  & .btn-ghost:hover:not(:disabled) { background: #edf3fb; border-color: #bccbde; }
+  & .main-area .topbar { min-height: 58px; background: white; border-bottom: 1px solid var(--border); }
+  & .topbar h1 { display: flex; align-items: center; gap: 9px; color: var(--primary-dark); font-size: 17px; }
+  & .topbar .shell-pill { color: var(--text-2); font-size: 12px; }
+  & .topbar .shell-pill::before { display: none; }
+  & .legal-brand { display: none; }
+  & .main-area > .banner { color: var(--text-2); flex-shrink: 0; padding: 10px 14px; }
+  & .main-area .chat-area.consult-start { padding: 16px clamp(18px,4.4vw,88px) 30px; }
+  & .consult-welcome { margin: auto; width: min(100%,932px); padding-bottom: 0; }
+  & .consult-intro {
+    min-height: 244px;
+    padding: 22px 6% 68px;
+    isolation: isolate;
+    color: #fff;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--cover);
+  }
+  & .consult-intro::before {
+    inset: auto 0 0 auto;
+    height: 100%;
+    width: 64%;
+    aspect-ratio: auto;
+    mask-image: none;
+    background: radial-gradient(ellipse at 66% 54%,#94b4d537,transparent 56%),
+      repeating-linear-gradient(-54deg,#e7ca9809 0 1px,transparent 1px 5px);
+    mask-image: linear-gradient(90deg, transparent, black 58%);
+  }
+  & .consult-intro::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: min(43%, 295px);
+    height: calc(100% - 77px);
+    right: 6%;
+    bottom: 64px;
+    background: url("./court.svg") center bottom / contain no-repeat;
+    mask-image: linear-gradient(90deg,transparent,black 17% 83%,transparent);
+  }
+  & .consult-intro > div { max-width: 62%; }
+  & .consult-intro h2 { font: 650 clamp(28px,3.1vw,42px)/1.35 var(--display); color: #fff; letter-spacing: .035em; text-wrap: balance; }
+  & .consult-intro p { font-size: 16px; color: #e3ca9f; letter-spacing:.04em; margin: 10px 0 0; }
+  & .consult-welcome .input-row {
+    max-width: none;
+    margin: -64px 4% 0;
+    gap: 12px;
+    border-radius: 14px;
+    border: 1px solid #dde4ee;
+    padding: 22px 24px 18px;
+    box-shadow: 0 10px 30px #152e4a0c,0 2px 5px #152e4a06;
+  }
+  & .legal-prompt { grid-column: 1/-1; font-size: 17px; line-height: 1.5; }
+  & .consult-welcome .input-row:focus-within { border-color: #88a5c6; box-shadow: 0 0 0 3px #87a1bd20,var(--lift); }
+  & .consult-welcome .input-row textarea { background: transparent; min-height: 72px; border: none; padding: 0; box-shadow: none; color: var(--text); line-height: 1.6; }
+  & textarea::placeholder { color: #75849a; }
+  & .legal-privacy { font-size: 13px; color: var(--text-2); display: flex; align-items: center; gap: 5px; }
+  & .input-row .btn-primary { min-height: 42px; padding: 10px 18px; }
+  & .input-row .btn-primary:disabled { background: #536d88; opacity: 1; }
+  & .legal-tools, & .legal-tabs { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); }
+  & .legal-tools { margin: 22px 4% 0; gap: 14px; }
+  & .legal-tools button, & .legal-tabs button {
+    display: flex; align-items: center; justify-content: center; gap: 11px;
+    min-width: 0; padding: 17px 0; font-size: 15px; font-weight: 600;
+    color: var(--primary-dark); background: #fff; border: 1px solid var(--border); border-radius: 11px; cursor: pointer;
+  }
+  & .legal-tools svg { color: #245481; stroke-width: 1.65; }
+  & .legal-tools button:hover, & .consult-welcome .chip:hover { background: #f4f7fb; color: #234d7c; border-color: #a9bdd2; }
+  & .consult-welcome .example-list { margin: 35px 4% 0; }
+  & .example-heading { justify-content: space-between; }
+  & .example-heading h3 { font-size: 18px; color: var(--text); display: flex; align-items: center; gap: 9px; }
+  & .example-heading h3::before { content: ""; width: 3px; height: 17px; background: var(--gold); border-radius: 2px; }
+  & .all-scenes { display: flex; align-items: center; gap: 5px; border: 0; background: none; color: #4b6686; font-size: 14px; cursor: pointer; min-height: 34px; }
+  & .consult-welcome .suggestions { margin: 10px 0 0; gap: 12px; }
+  & .consult-welcome .chip { padding: 16px; grid-template-columns: 34px minmax(0,1fr) 16px; line-height: 1.65; color: #56667a; font-size: 14px; }
+  & .chip strong { color: var(--text); margin-bottom: 2px; }
+  & .consult-welcome .chip svg:first-child { background: #eef3fa; color: #244f79; }
+  & .consult-welcome .chip svg:last-child { color: #657892; }
+  & .legal-tabs { display:none; }
+  & .msg.ai .bubble { background: #fff; padding: 18px 20px; border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--lift); }
+  & .bubble .badge { color: #305679; background: #eef3f9; }
+  & .bubble .md-section { color: var(--primary-dark); border-left: 3px solid var(--gold); padding-left: 10px; }
+  & .bubble .cite-jump { border: 0; max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; color: #154f89; }
+  & .bubble :is(.hl-law,.hl-article) { display: inline; text-align: start; padding: 0; background: transparent; text-decoration: underline dotted #91a4bc; text-underline-offset: 4px; }
+  & .bubble .hl-cite { background: #e7eff9; border-radius: 4px; padding: 1px 5px; }
+  & .bubble .src-focus { background: #f3f7fd; outline-color: #466c98; }
+  & .bubble .src-tag { font-size: 12px; }
+  & .bubble .src-loc { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+  & .bubble .src-item summary { flex-wrap: wrap; gap: 6px; }
+  & .bubble .src-body { font-size: 14px; line-height: 1.75; }
+  & .archive-link { background: #edf2fa; border-color: var(--border); }
+  & .archive-link button { background: white; border-color: #b7c8de; color: var(--primary); }
+  & .input-area .input-hint { color: var(--text-2); }
+  @media (max-width: 1040px) {
+    & .consult-intro { min-height: 210px; }
+    & .legal-tools { gap: 6px; }
+    & .legal-tools button { gap: 7px; font-size: 14px; }
+  }
+  @media (max-width: 760px) {
+    & .main-area .topbar { padding: 8px 16px; min-height: 54px; }
+    & .main-area .menu-toggle { font-size: 0; gap: 0; padding: 8px; background: none; border: none; color: var(--primary-dark); margin-left: -8px; }
+    & .menu-toggle svg { width: 22px; height: 22px; }
+    & .legal-home .topbar { background: #0c213c; border: 0; }
+    & .legal-home .menu-toggle, & .legal-home .topbar h1 { color: white; }
+    & .legal-home .topbar .shell-pill { color: #e8d3b2; }
+    & .topbar .shell-pill { padding: 0; }
+    & .legal-brand { display: flex; align-items: center; gap: 5px; }
+    & .legal-brand::before { content: ""; width: 27px; height: 27px; background: url("./mark.svg") center / contain; }
+    & .legal-crumb { display: none; }
+    & .main-area .chat-area.consult-start { padding: 0 0 12px; }
+    & .consult-intro { border-radius: 0; min-height: 182px; padding: 10px 6% 65px; background: linear-gradient(#0c213c,transparent 58%),var(--cover); }
+    & .consult-intro::before { width: 66%; mask-image: radial-gradient(ellipse at 75% 60%,black,transparent 68%); }
+    & .consult-intro::after { width: min(50%, 224px); bottom: 56px; right: 0; height: calc(100% - 58px); }
+    & .consult-intro > div { max-width: 57%; margin-block: auto; }
+    & .consult-intro h2 { font-size: clamp(23px,7vw,32px); }
+    & .consult-intro p { margin-top: 7px; font-size: clamp(12px,3.4vw,15px); letter-spacing: 0; }
+    & .consult-welcome .input-row { padding: 15px 16px; gap: 8px; margin: -56px 16px 0; border-radius: 13px; }
+    & .legal-prompt { font-size: 16px; }
+    & .main-area .input-row textarea { font-size: 16px; }
+    & .consult-welcome .input-row textarea { min-height: 55px; }
+    & .legal-privacy { font-size: 12px; gap: 4px; text-wrap: balance; }
+    & .input-row .btn-primary { padding: 9px 14px; gap: 6px; min-height: 40px; }
+    & .legal-tools { margin: 13px 16px 0; gap: 0; background: white; border: 1px solid var(--border); border-radius: 12px; padding: 4px 0; }
+    & .legal-tools button, & .legal-tabs button { flex-direction: column; padding: 10px 2px; gap: 6px; font-size: 13px; background: transparent; border: 0; font-weight: 500; }
+    & .legal-tools svg { width: 24px; height: 24px; }
+    & .consult-welcome .example-list { margin: 12px 16px 0; }
+    & .example-heading h3 { font-size: 17px; }
+    & .all-scenes { font-size: 13px; }
+    & .consult-welcome .suggestions { gap: 0; margin: 6px 0 0; padding: 0 14px; border-radius: 12px; border: 1px solid var(--border); background: white; }
+    & .consult-welcome .chip { padding: 10px 0; border-radius: 0; gap: 11px; border: 0; font-size: 13px; line-height: 1.48; }
+    & .consult-welcome .chip:not(:last-child) { border-bottom: 1px solid var(--border); }
+    & .chip strong { font-size: 14px; }
+    & .legal-tabs { display: grid; order: 6; background: #fff; border-top: 1px solid var(--border); padding: 0 4px env(safe-area-inset-bottom); flex: none; }
+    & .legal-tabs button { padding: 9px 0 8px; color: #64738a; font-size: 12px; gap: 4px; }
+    & .legal-tabs button[aria-current] { color: #15385e; font-weight: 700; }
+    & .legal-tabs button[aria-current] svg { fill: #e1e9f3; stroke-width: 2; }
+    & .main-area > .banner { padding: 6px 10px; font-size: 11px; }
+    & .msg.ai .bubble { padding: 15px; width: 100%; }
+    & .bubble .src-loc { flex-basis: calc(100% - 56px); }
+  }
+  @media (max-width: 360px) {
+    & .consult-welcome .input-row { padding: 13px; margin-inline: 12px; }
+    & .legal-privacy svg { display: none; }
+    & .input-row .btn-primary { padding-inline: 9px; font-size: 13px; }
+    & .legal-tools, & .consult-welcome .example-list { margin-inline: 12px; }
+  }
+  @media (max-height: 510px) {
+    & .main-area .chat-area.consult-start { padding-block: 0; }
+    & .consult-intro { min-height: 132px; padding-block: 8px 43px; }
+    & .consult-intro h2 { font-size: 22px; }
+    & .consult-intro p { margin: 3px 0 0; font-size: 13px; }
+    & .consult-intro::after { height: 92px; bottom: 37px; }
+    & .consult-welcome .input-row { margin-top: -37px; padding: 10px 14px; gap: 5px; }
+    & .consult-welcome .input-row textarea { min-height: 46px; max-height: 24dvh; }
+    & .main-area .topbar { min-height: 40px; padding-block: 2px; }
+    & .main-area > .banner { font-size: 11px; padding-block: 3px; }
+    & .main-area > .input-area { padding-block: 4px; }
+    & .main-area > .input-area .input-hint { margin-top: 2px; }
+    & .legal-tabs button { flex-direction: row; min-height: 42px; }
+    & .legal-tabs svg { width: 16px; }
+    & .main-area > .input-area textarea { max-height: 21dvh; }
+  }
+  & .service-notice { font-size: 14px; line-height: 1.75; max-height: 90dvh; overflow: auto; }
+  & .service-notice h2 { font-size: 20px; }
+  & .service-notice li { margin-top: 7px; }
+  & .service-notice button { width: 100%; min-height: 46px; }
+  @media (prefers-reduced-motion: reduce) {
+    & *, & *::before, & *::after { transition: none; animation: none; scroll-behavior: auto; }
+  }
+}
+
+.auth-wrap {
+  --primary: #15385e;
+  --text-2: #53667d;
+  height: 100dvh;
+  overflow: auto;
+  align-items: flex-start;
+  background: radial-gradient(ellipse at 65% 35%, #21496e, transparent 70%),
+    repeating-linear-gradient(-54deg,#e7ca9807 0 1px,transparent 1px 6px), #0c213c;
+  &::before, &::after { display: none; }
+  & .auth-card {
+    margin: auto;
+    width: min(420px, 100%);
+    border: 0;
+    border-top: 4px solid #d5ae70;
+    border-radius: 16px;
+    padding: clamp(21px, 6vw, 38px);
+    color: #102844;
+  }
+  & .auth-logo { width: 58px; height: 58px; margin: 0 auto 14px; filter: none; background: url("./mark.svg") center / contain; }
+  & .auth-sub { margin-bottom: 26px; line-height: 1.7; text-wrap: balance; }
+  & .auth-tabs { gap: 6px; background: #eef2f7; }
+  & .auth-tab { font-size: 15px; min-height: 39px; }
+  & .auth-form input { min-height: 45px; font-size: 16px; padding-inline: 11px; border-radius: 8px; }
+  & .auth-form input::placeholder { font-size: 14px; }
+  & .auth-form label { font-size: 14px; }
+  & .auth-btn { background: var(--primary); border-radius: 8px; min-height: 46px; }
+  & .auth-btn:disabled { background: #536d88; opacity: 1; }
+  & .auth-foot { text-wrap: balance; }
+}

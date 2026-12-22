@@ -1,0 +1,30 @@
+{
+  "chunks": 26371,
+  "templates": 52,
+  "dimension": 512,
+  "mean_chars": 224,
+  "commit_sec": 1.134,
+  "first_search_sec": 1.479,
+  "runs": [
+    {
+      "workers": 1,
+      "queries": 70,
+      "p50_ms": 7.38,
+      "p95_ms": 8.47,
+      "qps": 136.79,
+      "peak_process_mib": 1142,
+      "results_sha256": "96e980b2af755270a8bc6c01aea8c88cb461464ae3c55dea232b71e4fdb66225",
+      "vector_queries": 70
+    },
+    {
+      "workers": 4,
+      "queries": 70,
+      "p50_ms": 13.25,
+      "p95_ms": 15.28,
+      "qps": 298.62,
+      "peak_process_mib": 1142,
+      "results_sha256": "96e980b2af755270a8bc6c01aea8c88cb461464ae3c55dea232b71e4fdb66225",
+      "vector_queries": 70
+    }
+  ]
+}

@@ -4,21 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "../api/client";
 import type { SessionItem } from "../api/types";
 
-export interface SessionsController {
-  sessions: SessionItem[];
-  activeId: string | null;
-  loading: boolean;
-  refresh: () => Promise<void>;
-  create: () => void;
-  select: (id: string) => void;
-  remove: (id: string) => Promise<void>;
-}
-
-export function useSessions(
-  activeId: string | null,
-  onSelect: (id: string) => void,
-  onNew: () => void,
-): SessionsController {
+export function useSessions() {
   const [sessions, setSessions] = useState<SessionItem[]>([]);
 
   const refresh = useCallback(async () => {
@@ -41,18 +27,6 @@ export function useSessions(
     return () => window.removeEventListener("sessions:changed", handler);
   }, [refresh]);
 
-  const create = useCallback(() => {
-    onNew();
-    void refresh();
-  }, [onNew, refresh]);
-
-  const select = useCallback(
-    (id: string) => {
-      onSelect(id);
-    },
-    [onSelect],
-  );
-
   const remove = useCallback(
     async (id: string) => {
       await api.deleteSession(id);
@@ -61,5 +35,5 @@ export function useSessions(
     [refresh],
   );
 
-  return { sessions, activeId, loading: false, refresh, create, select, remove };
+  return { sessions, refresh, remove };
 }

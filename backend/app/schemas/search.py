@@ -17,6 +17,7 @@ class LawHitOut(BaseModel):
     rrf_score: float | None = None
     effective_status: str = ""
     effective_detail: str = ""
+    effective_id: str = ""
     bian: str = ""
     chapter: str = ""
     section: str = ""

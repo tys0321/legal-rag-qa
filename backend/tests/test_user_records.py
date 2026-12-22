@@ -6,13 +6,12 @@ import pytest
 from app.repositories import database as db
 from app.services import user_records as records
 
+pytestmark = pytest.mark.mysql
+
 
 @pytest.fixture()
 def uid() -> int:
-    try:
-        db.init_db()
-    except Exception:
-        pytest.skip("MySQL 不可用")
+    db.init_db()
     row = db.query_one("SELECT id FROM users WHERE username = ?", ("rec_user",))
     if row:
         uid = int(row["id"])

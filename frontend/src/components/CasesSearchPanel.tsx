@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { api } from "../api/client";
 import type { CaseHit } from "../api/types";
+import LegalSearchBox from "./LegalSearchBox";
 import SourceCard from "./SourceCard";
 
 const KIND_LABEL: Record<string, string> = {
@@ -14,24 +15,23 @@ const KIND_LABEL: Record<string, string> = {
 };
 
 export default function CasesSearchPanel() {
-  const [q, setQ] = useState("劳动争议 拖欠工资");
   const [items, setItems] = useState<CaseHit[]>([]);
   const [notice, setNotice] = useState("");
-  const [backend, setBackend] = useState("");
+  const [searched, setSearched] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const search = async () => {
-    const query = q.trim();
-    if (!query) return;
+  const search = async (query: string) => {
+    setSearched("");
+    setItems([]);
+    setNotice("");
     setBusy(true);
     setErr("");
     try {
       const res = await api.searchCases(query, 8);
       setItems(res.items);
       setNotice(res.notice || "");
-      setBackend(res.backend);
+      setSearched(query);
     } catch (e) {
-      setItems([]);
       setErr(e instanceof Error ? e.message : "检索失败");
     } finally {
       setBusy(false);
@@ -41,28 +41,12 @@ export default function CasesSearchPanel() {
   return (
     <div className="lead-panel cases-panel">
       <h2>类案参考</h2>
-      <p className="muted">
-        基于<strong>稠密向量检索</strong>，筛选司法解释、批复、指导性文件等案例特征文档。
-      </p>
-      <div className="laws-search-bar">
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="输入案情关键词，如：劳动争议 加班费"
-          onKeyDown={(e) => {
-            if (e.key === "Enter") void search();
-          }}
-        />
-        <button className="btn-primary" type="button" disabled={busy || !q.trim()} onClick={() => void search()}>
-          {busy ? "检索中…" : "检索类案"}
-        </button>
-      </div>
+      <p className="muted">按争议焦点查找相关司法解释、批复和指导案例。</p>
+      <LegalSearchBox kind="cases" busy={busy} onSearch={search} />
       {notice && <div className="risk-banner warn inline">{notice}</div>}
-      {backend && (
-        <p className="muted">
-          引擎：{backend} · 命中 {items.length} 条
-        </p>
-      )}
+      {searched && <p className="muted" role="status">
+        {items.length ? `“${searched}” 找到 ${items.length} 条相关材料` : `没有找到与“${searched}”相关的结果，试试减少关键词。`}
+      </p>}
       {err && <p className="form-msg error">{err}</p>}
 
       <SourceCard
@@ -73,12 +57,8 @@ export default function CasesSearchPanel() {
           category: `${KIND_LABEL[hit.kind] || hit.kind}${hit.category ? ` · ${hit.category}` : ""}`,
           score: hit.score,
         }))}
-        title="类案命中"
+        title="参考材料"
       />
-      {!busy && items.length === 0 && !err && <p className="muted">输入关键词后检索类案参考材料。</p>}
-      {!busy && items.length === 0 && !err && backend && (
-        <p className="muted">暂无命中：可入库「司法解释 / 批复 / 指导案例」类文档后再试。</p>
-      )}
     </div>
   );
 }

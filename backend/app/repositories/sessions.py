@@ -1,6 +1,7 @@
 """会话仓储：多轮对话记忆（MySQL 持久化，按用户隔离）。"""
 from __future__ import annotations
 
+import json
 import uuid
 
 from app.repositories import database as db
@@ -52,19 +53,34 @@ class SessionStore:
         if not sess:
             return []
         rows = db.query(
-            "SELECT id, role, content FROM messages WHERE session_id = ? ORDER BY id",
+            "SELECT id, role, content, meta_json FROM messages WHERE session_id = ? ORDER BY id",
             (sid,),
         )
-        return [dict(r) for r in rows]
+        messages = []
+        for row in rows:
+            item = dict(row)
+            raw = item.pop("meta_json", None)
+            if isinstance(raw, (str, bytes)):
+                try:
+                    raw = json.loads(raw)
+                except (ValueError, UnicodeError):
+                    raw = None
+            if isinstance(raw, dict):
+                item["metadata"] = raw
+            messages.append(item)
+        return messages
 
-    def append(self, sid: str, role: str, content: str, user_id: int | None = None) -> int | None:
+    def append(
+        self, sid: str, role: str, content: str, user_id: int | None = None,
+        *, metadata: dict | None = None,
+    ) -> int | None:
         """写入一条消息并更新会话时间，返回 message id。"""
         sess = self.get(sid, user_id)
         if not sess:
             return None
         cur = db.execute(
-            "INSERT INTO messages (session_id, role, content) VALUES (?, ?, ?)",
-            (sid, role, content),
+            "INSERT INTO messages (session_id, role, content, meta_json) VALUES (?, ?, ?, ?)",
+            (sid, role, content, json.dumps(metadata, ensure_ascii=False) if metadata else None),
         )
         db.execute("UPDATE sessions SET updated_at = NOW() WHERE id = ?", (sid,))
         return int(cur.lastrowid) if cur is not None and cur.lastrowid else None

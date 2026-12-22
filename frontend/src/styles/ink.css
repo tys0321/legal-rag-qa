@@ -1,0 +1,136 @@
+﻿.app.user-shell.visual-preview {
+  --display: "Songti SC", STSong, "Noto Serif CJK SC", SimSun, serif;
+  --primary: #185544;
+  --primary-dark: #173d32;
+  --primary-light: #e5efe9;
+  --teal: #216350;
+  --bg: #fbfaf7;
+  --text: #242d29;
+  --border: #e4e4db;
+  --text-2: #606e66;
+  --user-bubble: #185544;
+  --sidebar-text: #495b52;
+  --sidebar-active: #e3ece5;
+  --shadow: 0 2px 8px #2c392d06;
+  font-family: "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  height: 100dvh;
+}
+.visual-preview .main-area { height: 100dvh; }
+.visual-preview button { font-family: inherit; }
+.visual-preview .sidebar {
+  width: clamp(232px,18vw,252px);
+  background: #f4f4ee;
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.visual-preview .sidebar-brand { border: none; padding: 24px 23px; gap: 11px; }
+.visual-preview .sidebar-title { color: #203d33; font: bold 20px var(--display); letter-spacing: .05em; }
+.visual-preview .sidebar .logo { width: 34px; height: 36px; background: var(--primary); border: 0; border-radius: 10px 10px 10px 3px; }
+.visual-preview .sidebar .logo .consult-icon { color: #fffdf5; width: 23px; }
+.visual-preview .ink-new {
+  flex: none; display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--primary); color: white; border: 0; border-radius: 9px; font-weight: 600;
+  height: 42px; font-size: 14px; margin: 0 17px; cursor: pointer;
+}
+.visual-preview .sidebar .ink-new svg { color: inherit; }
+.visual-preview .sidebar-nav { order: 1; flex: none; padding: 16px 14px; gap: 2px; overflow: visible; }
+.visual-preview .sidebar-nav-item { color: #39453e; padding: 10px 14px; gap: 13px; line-height: 20px; }
+.visual-preview .sidebar-nav-item.active { color: var(--primary); font-weight: 600; background: #dfeae2; }
+.visual-preview .sidebar-nav-item:hover, .visual-preview .chat-item:is(:hover,.active,.selected) { background: #e6ebe3; color: var(--primary); }
+.visual-preview .sidebar-nav-item .consult-icon { color: #65756a; }
+.visual-preview .sidebar-nav-item.active .consult-icon { color: var(--primary); }
+.visual-preview .sidebar-nav-label, .visual-preview .chat-toolbar-mini {
+  padding: 18px 14px 5px; color: #6d796e; font-weight: 500; font-size: 12px; letter-spacing: .04em;
+}
+.visual-preview .sidebar-ask { order: 2; margin: 0 15px; padding: 0; border: none; border-top: 1px solid #dddfd7; min-height: 160px; flex: 1 0 160px; max-height: none; }
+.visual-preview .chat-toolbar-mini { display: flex; justify-content: space-between; align-items: center; padding: 13px 12px 0; }
+.visual-preview .chat-toolbar-mini .btn-manage { width: auto; font-weight: 400; color: var(--primary); background: none; border: none; padding: 4px; font-size: 12px; }
+.visual-preview .chat-item { padding: 6px 12px; }
+.visual-preview .chat-item-del { color: var(--text-2); }
+.visual-preview .manage-bar :is(.manage-count,.manage-all) { color: var(--text-2); }
+.visual-preview .chat-item-title, .visual-preview .user-name, .visual-preview .sidebar-user .btn-sm, .visual-preview .sidebar-empty, .visual-preview .manage-bar { color: #44524a; }
+.visual-preview .chat-item-meta { color: #70796e; }
+.visual-preview .sidebar-user { order: 3; background: #f4f4ee; border-top: 1px solid #dedfd7; position: sticky; bottom: 0; padding: 15px 22px; }
+.visual-preview .sidebar .user-avatar { color: #285540; background: #d8e5d9; width: 32px; height: 32px; }
+.visual-preview .main-area .topbar { background: transparent; border: 0; min-height: 60px; padding-inline: 32px; }
+.visual-preview .topbar h1 { -webkit-text-fill-color: currentColor; background: none; font-weight: 600; font-size: 15px; color: #3c5045; }
+.visual-preview .topbar .shell-pill { background: transparent; color: #58685d; border: 0; font-weight: 400; }
+.visual-preview .topbar .shell-pill::before { content: ""; width: 6px; height: 6px; display: inline-block; border-radius: 50%; margin: 0 8px 2px 0; background: #4c866b; }
+.visual-preview .main-area > .banner { order: 5; background: var(--bg); color: #696f67; border: none; padding: 10px 18px 14px; }
+.visual-preview .btn-primary { background: var(--primary); border-radius: 9px; color: #fff; }
+.visual-preview .ink-new:hover, .visual-preview .btn-primary:hover:not(:disabled) { background: #0c4234; }
+.visual-preview .btn-ghost:hover:not(:disabled) { background: #f1f5f1; border-color: #b4c9bb; }
+.visual-preview .main-area .chat-area.consult-start { background: var(--bg); padding: 0 clamp(26px,5vw,92px) 22px; }
+.visual-preview .consult-welcome { width: min(100%,870px); padding: 0 0 14px; position: relative; isolation: isolate; }
+.visual-preview .consult-intro { min-height: clamp(150px,21vh,215px); position: relative; }
+.visual-preview .consult-intro::before {
+  content: ""; position: absolute; z-index: -1; right: 0; bottom: -22%;
+  width: 78%; aspect-ratio: 1650 / 570;
+  background: url("./inkLandscape.webp") center / cover;
+  mask-image: linear-gradient(90deg, transparent 10%, #000 55%, #000 86%, transparent);
+}
+.visual-preview .consult-intro h2 { font: 700 clamp(31px, 3vw, 43px)/1.35 var(--display); letter-spacing: .03em; color: #163d30; }
+.visual-preview .consult-intro p { font-size: 15px; margin: 14px 0 0; color: #52675a; }
+.visual-preview .consult-welcome .input-row {
+  border-radius: 17px; padding: 22px 24px 18px; border-color: #d4d9d0; max-width: none;
+  box-shadow: 0 8px 32px rgb(44 65 54 / 6%), 0 2px 5px rgb(44 65 54 / 4%);
+}
+.visual-preview .consult-welcome .input-row:focus-within { border-color: #84a794; box-shadow: 0 8px 30px #2c413612, 0 0 0 3px #35694e09; }
+.visual-preview .consult-welcome textarea { min-height: 78px; font-size: 16px; line-height: 1.7; }
+.visual-preview .input-row textarea::placeholder { color: #777f76; }
+.visual-preview .input-row .btn-primary { font-size: 14px; padding: 12px 18px; }
+.visual-preview .input-row .btn-primary:disabled { background: #456b5b; }
+.visual-preview .consult-key, .visual-preview .input-hint { color: #68766b; }
+.visual-preview .consult-welcome .input-hint { display: flex; align-items: center; gap: 5px; color: #68766b; margin-top: 13px; }
+.visual-preview .consult-welcome .example-list { margin-top: clamp(22px,4vh,36px); }
+.visual-preview .example-heading h3 { font-size: 16px; font-weight: 600; color: #293e34; }
+.visual-preview .example-heading span { color: #727a72; }
+.visual-preview .consult-welcome .suggestions { margin-top: 12px; gap: 12px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.visual-preview .consult-welcome .chip {
+  text-align: left; background: #fff; border: 1px solid var(--border); border-radius: 12px;
+  display: grid; grid-template-columns: 34px minmax(0,1fr) 15px; align-items: center; gap: 12px;
+  color: #566059; padding: 16px; font-size: 13px; white-space: normal;
+}
+.visual-preview .consult-welcome .chip:hover { border-color: #94b3a2; background: #f6faf6; }
+.visual-preview .chip strong { display: block; color: #223a30; font-size: 15px; margin-bottom: 3px; }
+.visual-preview .consult-welcome .chip svg:first-child { background: #e7f1e9; color: #28674e; padding: 7px; width: 34px; height: 34px; border-radius: 9px; }
+.visual-preview .consult-welcome .chip:nth-child(2) svg:first-child { color: #966137; background: #f8eee1; }
+.visual-preview .consult-welcome .chip:nth-child(3) svg:first-child { color: #466678; background: #e9f0f3; }
+.visual-preview .consult-welcome .chip:nth-child(4) svg:first-child { color: #86594d; background: #f8eae5; }
+.visual-preview .consult-welcome .chip svg:last-child { color: #647869; }
+.visual-preview .consult-links { gap: 24px; margin-top: 22px; }
+.visual-preview .consult-links button, .visual-preview .consult-links button:first-child { color: var(--primary); font-size: 13px; padding: 6px 0; background: transparent; }
+.visual-preview .consult-links button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.visual-preview .msg.ai .bubble { padding: 18px 0; border: none; background: transparent; box-shadow: none; color: var(--text); }
+.visual-preview .main-area > .input-area { background: var(--bg); box-shadow: none; border: none; }
+@media (max-height: 810px) {
+  .visual-preview .sidebar-brand { padding-block: 16px; }
+  .visual-preview .sidebar-nav { padding-block: 10px; }
+  .visual-preview .sidebar-nav-item { padding-block: 7px; }
+  .visual-preview .sidebar-nav-label { padding-top: 11px; }
+}
+@media (max-width: 1040px) {
+  .visual-preview .consult-intro::before { bottom: -8%; width: 66%; }
+  .visual-preview .consult-intro p span { display: block; }
+  .visual-preview .consult-welcome .suggestions { grid-template-columns: 1fr; gap: 8px; }
+  .visual-preview .consult-welcome .chip { padding: 12px; }
+}
+@media (max-width: 760px) {
+  .visual-preview .main-area .topbar { padding: 10px 15px; min-height: 54px; }
+  .visual-preview .main-area .chat-area.consult-start { padding: 0 17px 16px; }
+  .visual-preview .consult-welcome { margin-top: 0; }
+  .visual-preview .consult-intro { min-height: 158px; align-items: flex-start; padding-top: 24px; }
+  .visual-preview .consult-intro::before { bottom: -16px; width: min(100%,420px); mask-image: linear-gradient(90deg, transparent 24%, black 68%, black 92%, transparent); }
+  .visual-preview .consult-intro h2 { font-size: clamp(23px,6.7vw,31px); }
+  .visual-preview .consult-intro p { font-size: 13px; margin-top: 8px; }
+  .visual-preview .consult-welcome .input-row { padding: 14px; gap: 7px; }
+  .visual-preview .consult-welcome textarea { font-size: 15px; min-height: 72px; }
+  .visual-preview .consult-welcome .chip { padding: 10px 12px; gap: 10px; }
+  .visual-preview .chip strong { font-size: 14px; margin-bottom: 1px; }
+  .visual-preview .consult-links { gap: 14px; margin-top: 12px; }
+  .visual-preview .consult-links button { font-size: 12px; gap: 4px; }
+  .visual-preview .main-area > .banner { padding: 7px 14px; font-size: 11px; text-align: center; }
+}

@@ -3,23 +3,9 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 
-import pytest
 from fastapi.testclient import TestClient
 
-from app.core.auth import get_current_user
 from app.main import app
-
-
-@pytest.fixture()
-def client() -> TestClient:
-    app.dependency_overrides[get_current_user] = lambda: {
-        "id": 1,
-        "username": "tester",
-        "role": "user",
-    }
-    with TestClient(app) as c:
-        yield c
-    app.dependency_overrides.clear()
 
 
 def test_cases_search_requires_auth() -> None:
@@ -29,7 +15,7 @@ def test_cases_search_requires_auth() -> None:
     assert resp.status_code == 401
 
 
-def test_cases_search_vector_mocked(client: TestClient) -> None:
+def test_cases_search_vector_mocked(tool_client: TestClient) -> None:
     fake = [
         {
             "id": "case1#0",
@@ -55,7 +41,7 @@ def test_cases_search_vector_mocked(client: TestClient) -> None:
     store = MagicMock()
     store.search_cases.return_value = fake
     with patch("app.api.search_api.get_store", return_value=store):
-        resp = client.get("/api/cases/search", params={"q": "拖欠工资", "top_k": 4})
+        resp = tool_client.get("/api/cases/search", params={"q": "拖欠工资", "top_k": 4})
     assert resp.status_code == 200, resp.text
     body = resp.json()
     assert body["backend"] == "vector_cases"
@@ -68,6 +54,6 @@ def test_cases_search_vector_mocked(client: TestClient) -> None:
     store.search_cases.assert_called_once_with("拖欠工资", top_k=4)
 
 
-def test_cases_search_empty_query(client: TestClient) -> None:
-    resp = client.get("/api/cases/search", params={"q": "   "})
+def test_cases_search_empty_query(tool_client: TestClient) -> None:
+    resp = tool_client.get("/api/cases/search", params={"q": "   "})
     assert resp.status_code in (400, 422)

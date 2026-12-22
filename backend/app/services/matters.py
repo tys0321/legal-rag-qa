@@ -4,13 +4,47 @@ from __future__ import annotations
 import json
 import logging
 import re
+import threading
 from pathlib import Path
 
 from app.repositories import matters as repo
+from app.repositories import lawyers, leads
+from app.core.errors import AppError
 from app.services.llm import chat
 from app.services.user_records import get_record
 
 logger = logging.getLogger("app")
+_lead_lock = threading.Lock()
+
+
+def create_from_lead(user_id: int, lead_id: int) -> dict:
+    """从本人认领的案源创建律师案件，不接受客户端提供的当事人或案情信息。"""
+    if type(lead_id) is not int or lead_id <= 0:
+        raise AppError("请指定已认领的案源", 400)
+    if not lawyers.can_use_lawyer_write(user_id):
+        raise AppError("请先通过律师认证", 403)
+    with _lead_lock:
+        lead = leads.get_lead(lead_id)
+        if not lead or lead.get("claimed_by") != user_id:
+            raise AppError("未找到本人认领的案源", 404)
+        if repo.has_lead_matter(user_id, lead_id):
+            raise AppError("此案源已转为案件，请在案件工作区查看", 409)
+        if lead["status"] not in {"claimed", "in_contact", "closed"}:
+            raise AppError("当前案源不可转为案件", 400)
+        return repo.create_matter(
+            user_id, title=leads.mask_personal_numbers(lead["title"]), cause=lead["scene"],
+            role_mode="lawyer",
+            meta={"lead_id": lead_id, "lead_summary": leads.mask_personal_numbers(lead["summary"])},
+        )
+
+
+def check_lead_binding(existing: dict, changes: dict) -> None:
+    before = existing["meta"]
+    after = changes.get("meta") if changes.get("meta") is not None else before
+    if before.get("lead_id") and changes.get("role_mode", existing["role_mode"]) != "lawyer":
+        raise AppError("不能更改案源关联案件类型", 400)
+    if any(before.get(key) != after.get(key) for key in ("lead_id", "lead_summary")):
+        raise AppError("不能更换案件的来源案源或原始摘要", 400)
 
 EXTRACT_PROMPT = """你是办案辅助助手。请从下列材料中抽取结构化要点，严格按 JSON 输出（不要 Markdown 围栏）：
 {{

@@ -8,10 +8,11 @@ interface Props {
   prompt: string;
   options: SlotOption[];
   onChoose: (text: string) => void;
-  onCancel?: () => void;
+  onSkip?: () => void;
+  inline?: boolean;
 }
 
-export default function SlotChoiceBar({ busy, prompt, options, onChoose, onCancel }: Props) {
+export default function SlotChoiceBar({ busy, prompt, options, onChoose, onSkip, inline }: Props) {
   const [otherMode, setOtherMode] = useState(false);
   const [otherText, setOtherText] = useState("");
   const taRef = useRef<HTMLTextAreaElement>(null);
@@ -34,17 +35,18 @@ export default function SlotChoiceBar({ busy, prompt, options, onChoose, onCance
     onChoose(`${opt.key}. ${opt.label}`);
   };
 
+  const tooLong = Array.from(otherText.trim()).length > 2000;
   const submitOther = () => {
     const t = otherText.trim();
-    if (!t || busy) return;
+    if (!t || busy || tooLong) return;
     onChoose(t);
     setOtherText("");
     setOtherMode(false);
   };
 
   return (
-    <div className="input-area slot-choice-area">
-      <p className="slot-prompt">{prompt}</p>
+    <div className="input-area slot-choice-area" role="group" aria-label={prompt}>
+      {!inline && <p className="slot-prompt">{prompt}</p>}
       {!otherMode ? (
         <div className="slot-options">
           {options.map((opt) => (
@@ -68,7 +70,7 @@ export default function SlotChoiceBar({ busy, prompt, options, onChoose, onCance
             value={otherText}
             onChange={(e) => setOtherText(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
                 submitOther();
               }
@@ -79,7 +81,7 @@ export default function SlotChoiceBar({ busy, prompt, options, onChoose, onCance
           <button
             className="btn-primary"
             type="button"
-            disabled={busy || !otherText.trim()}
+            disabled={busy || !otherText.trim() || tooLong}
             onClick={submitOther}
           >
             {busy ? "处理中…" : "发送"}
@@ -97,10 +99,11 @@ export default function SlotChoiceBar({ busy, prompt, options, onChoose, onCance
           </button>
         </div>
       )}
-      {onCancel && (
+      {tooLong && <p role="alert">请将补充内容缩短到 2000 字以内。</p>}
+      {onSkip && (
         <p className="input-hint">
-          <button type="button" className="linkish" disabled={busy} onClick={onCancel}>
-            跳过引导，直接自由提问
+          <button type="button" className="linkish" disabled={busy} onClick={onSkip}>
+            跳过补充，根据已有信息直接分析
           </button>
         </p>
       )}

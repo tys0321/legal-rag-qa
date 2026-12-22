@@ -14,7 +14,7 @@ export interface DocumentController {
   remove: (docId: string) => Promise<void>;
 }
 
-export function useDocuments(): DocumentController {
+export function useDocuments(revision = 0): DocumentController {
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -35,7 +35,7 @@ export function useDocuments(): DocumentController {
 
   useEffect(() => {
     void refresh();
-  }, [refresh]);
+  }, [refresh, revision]);
 
   const upload = useCallback(
     async (file: File) => {

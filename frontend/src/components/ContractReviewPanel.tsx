@@ -25,28 +25,36 @@ export default function ContractReviewPanel() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [historyId, setHistoryId] = useState<number>();
+  const [matterError, setMatterError] = useState(false);
   const [result, setResult] = useState<ContractReviewResult | null>(null);
   const [tick, setTick] = useState(0);
   const [matters, setMatters] = useState<MatterItem[]>([]);
   const [matterId, setMatterId] = useState<number | "">("");
 
   useEffect(() => {
-    api.listMatters("lawyer").then(setMatters).catch(() => setMatters([]));
+    api.listMatters("lawyer").then(setMatters).catch(() => setMatterError(true));
   }, []);
 
   const submit = async () => {
+    if (busy || text.trim().length < 4 || text.length > 20000) return;
+    setHistoryId(undefined);
+    setResult(null);
     setBusy(true);
     setErr("");
     try {
-      setResult(
-        await api.contractReview({
+      const review = await api.contractReview({
           title,
           text,
           focus,
           matter_id: matterId === "" ? null : Number(matterId),
-        }),
-      );
-      setTick((n) => n + 1);
+      });
+      if (!review.available || review.status !== "active" || !review.markdown?.trim()) {
+        setErr(review.message || "本次未完成审查，请稍后重试。");
+        return;
+      }
+      setResult(review);
+      if (!review.blocked) setTick((n) => n + 1);
     } catch (e) {
       setResult(null);
       setErr(e instanceof Error ? e.message : "审查失败");
@@ -63,25 +71,35 @@ export default function ContractReviewPanel() {
       <p className="muted">粘贴合同摘录，生成条款级风险批注、法规对照和审查备忘录草稿。须律师审核后再使用。</p>
       <WorkHistory
         kind="contract"
+        disabled={busy}
+        activeId={historyId}
+        onRemoved={id => {
+          if (historyId && (!id || id === historyId)) {
+            setHistoryId(undefined);
+            setResult(null);
+          }
+        }}
         tick={tick}
-        onOpen={(payload) => {
+        onOpen={(payload, item) => {
           const row = payload as unknown as ContractReviewResult;
+          setHistoryId(item.id);
+          setErr("");
           setResult(row);
-          if (row.title) setTitle(row.title);
-          if (row.focus) setFocus(row.focus);
           requestAnimationFrame(() => {
             document.querySelector(".opinion-result")?.scrollIntoView({ behavior: "smooth", block: "start" });
           });
         }}
       />
-      <div className="lawyer-form">
+      <fieldset className="lawyer-form" disabled={busy} onChange={() => {
+        setErr(""); setHistoryId(undefined); setResult(null);
+      }}>
         <label>
           合同标题
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="如：房屋租赁合同" />
+          <input maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="如：房屋租赁合同" />
         </label>
         <label>
           关注点（可选）
-          <input value={focus} onChange={(e) => setFocus(e.target.value)} placeholder="如：违约金、解除、管辖" />
+          <input maxLength={500} value={focus} onChange={(e) => setFocus(e.target.value)} placeholder="如：违约金、解除、管辖" />
         </label>
         <label>
           关联案件（可选）
@@ -98,7 +116,7 @@ export default function ContractReviewPanel() {
           </select>
         </label>
         <label>
-          合同正文摘录
+          合同正文摘录（{text.length} / 20000 字）
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -106,13 +124,16 @@ export default function ContractReviewPanel() {
             placeholder="粘贴需要审查的条款"
           />
         </label>
-        <button className="btn-primary" type="button" disabled={busy || text.trim().length < 4} onClick={() => void submit()}>
+        {matterError && <p role="alert">案件列表加载失败，本次只能单独审查，不关联案件。</p>}
+        {text.length > 20000 && <p role="alert">超过 20000 字，请分段提交，原文已保留。</p>}
+        <button className="btn-primary" type="button" disabled={busy || text.trim().length < 4 || text.length > 20000} onClick={() => void submit()}>
           {busy ? "审查中…" : "提交审查"}
         </button>
-        {err && <p className="form-msg error">{err}</p>}
-      </div>
+        {err && <p className="form-msg error" role="alert">{err}</p>}
+      </fieldset>
       {result && (
         <div className="opinion-result">
+          {historyId && <h3>历史记录 · {result.title || "未命名合同"}</h3>}
           <div className="opinion-watermark">{result.watermark}</div>
           <p className="law-excerpt">{result.message}</p>
           {findings.length > 0 && (

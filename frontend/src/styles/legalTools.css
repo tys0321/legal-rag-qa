@@ -1,0 +1,180 @@
+/* 只针对个人工具入口。案件内嵌表单、职业认证与律师工作台保留原布局。 */
+.app.user-shell.visual-preview.legal-preview .tool-panel-shell:has(.lead-panel) {
+  --tool-accent: #b2884a;
+  --tool-edge: #dfe5ed;
+  max-width: 1080px;
+  scroll-padding-block: 18px 30px;
+  & .lead-panel {
+    width: 100%;
+    max-width: none;
+    padding: 28px clamp(24px, 3vw, 42px) 50px;
+    color: var(--text);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  & .lead-panel > h2, & .lead-toolbar h2 {
+    margin: 0;
+    color: var(--primary-dark);
+    font-size: 26px;
+    line-height: 1.4;
+    font-weight: 650;
+  }
+  & .lead-panel > .muted { margin-top: 7px; line-height: 1.75; font-size: 14px; }
+  & :is(.scene-group, .source-card-list, .publish-fields) h3 {
+    margin: 0 0 12px;
+    padding-left: 10px;
+    font-size: 16px;
+    color: var(--primary-dark);
+    border-left: 3px solid var(--tool-accent);
+    line-height: 1.25;
+  }
+  & :is(.laws-search-bar, .work-history, .lawyer-form, .opinion-result, .lead-detail) {
+    padding: 20px;
+    border: 1px solid var(--tool-edge);
+    border-radius: 12px;
+    background: white;
+    box-shadow: var(--lift);
+  }
+  & .lead-panel :is(input:not([type=checkbox]), textarea, select) {
+    min-width: 0;
+    max-width: 100%;
+    margin-top: 0;
+    color: var(--text);
+    border-color: #ced8e5;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    border-radius: 7px;
+    line-height: 1.5;
+  }
+  & .lead-panel :is(input:not([type=checkbox]), textarea, select):focus-visible {
+    border-color: #6f8bac;
+    outline: 3px solid #20497412;
+  }
+  & .laws-search-bar {
+    flex-direction: row;
+    align-items: stretch;
+    padding: 8px;
+    margin: 24px 0 14px;
+    gap: 6px;
+  }
+  & .laws-search-bar input {
+    flex: 1 1 0;
+    width: 0;
+    border: 0;
+    padding: 10px 8px 10px 38px;
+    background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='20' height='20' stroke='%235e6c80' fill='none' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='7.5'/%3E%3Cpath d='M16 16l5 5'/%3E%3C/svg%3E") no-repeat 10px center;
+  }
+  & .laws-search-bar button { min-width: 92px; }
+  & .search-examples { margin-top: 28px; }
+  & .search-examples h3 { font-size: 15px; color: var(--primary-dark); margin-bottom: 4px; }
+  & .search-examples button { margin: 9px 9px 0 0; min-height: 40px; background: white; color: var(--primary); }
+  & .search-examples button:hover { background: var(--primary-light); }
+  @media (max-width: 760px) {
+    & :is(.laws-panel,.cases-panel,.scenes-catalog) > h2 { display: none; }
+    & .lead-panel .laws-search-bar input { font-size: 16px; }
+    & .lead-panel .laws-search-bar input::placeholder { font-size: 13px; }
+  }
+  & .source-card-list { margin-top: 24px; }
+  & .source-card-head { padding: 15px 16px; background: white; flex-wrap: wrap; text-align: left; }
+  & .source-card-head:hover { background: #f8fafd; }
+  & .source-card-title { flex: 1 1 155px; font-size: 15px; line-height: 1.55; color: var(--primary-dark); }
+  & .source-card-body { padding: 14px 16px; border-top: 1px solid var(--tool-edge); }
+  & .law-excerpt { color: var(--text); font-size: 14px; line-height: 1.85; }
+  & .src-num { background: var(--primary-light); color: var(--primary); line-height: 23px; }
+  & .source-card-head .src-tag { font-size: 12px; }
+
+  & .scene-group { margin: 26px 0 0; }
+  & .scene-grid, & .template-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(176px, 100%), 1fr));
+    gap: 10px;
+  }
+  & .scene-chip.active, & .template-chip {
+    background: white;
+    border: 1px solid var(--tool-edge);
+    border-radius: 9px;
+    box-shadow: none;
+    padding: 13px 14px;
+    line-height: 1.5;
+    text-align: left;
+    min-width: 0;
+  }
+  & .scene-chip.active {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  & .scene-chip.active::after {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-top: 1.5px solid #8998ac;
+    border-right: 1.5px solid #8998ac;
+    transform: rotate(45deg);
+  }
+  & .scene-chip-name, & .template-chip-name { font-size: 14px; color: var(--primary-dark); }
+  & .template-chip-cat { font-size: 12px; }
+  & :is(.scene-chip.active, .template-chip, .lead-card):hover { border-color: #a2b5ce; background: #f9fbfe; }
+  & .template-chip.active { background: var(--primary-dark); border-color: var(--primary-dark); }
+  & .template-chip.active .template-chip-name { color: white; }
+  & .template-chip.active .template-chip-cat { color: #efce9a; }
+  & .work-history { margin: 22px 0 16px; padding: 15px 17px; }
+  & .work-history-tools { margin-bottom: 8px; }
+  & .work-history-empty { padding: 6px 0 0; text-align: left; background: transparent; }
+  & .work-history-clear:not(:hover) { color: var(--text-2); }
+  & .work-history-list { max-height: 220px; }
+  & .work-history-search-btn { border-radius: 7px; }
+  & .lawyer-form { grid-template-columns: minmax(0,1fr); margin: 20px 0 0; gap: 16px; min-width: 0; }
+  & .lawyer-form > label { font-size: 14px; color: var(--text); min-width: 0; }
+  & .lawyer-form > label:not(.check-row) { font-weight: 550; grid-template-columns: minmax(0,1fr); }
+  & .lawyer-form > .btn-primary { min-height: 42px; }
+  & .opinion-watermark { color: #754f1f; background: #fcf5e9; border: 0; border-left: 3px solid var(--tool-accent); }
+  & .calc-total { background: #edf3fb; flex-wrap: wrap; }
+  & .calc-total-value { font-size: 24px; color: var(--primary-dark); }
+
+  & .lead-editor { max-width: 920px; margin-inline: auto; }
+  & .draft-toolbar { margin-bottom: 16px; }
+  & .lead-editor .draft-save { background: var(--bg); color: var(--text-2); }
+  & .lead-editor .draft-save [role=status], & .my-consultations .draft-meta span:last-child { color: var(--primary); }
+  & .publish-fields h3 { margin: 6px 0 0; }
+  & .publish-fields .check-row { align-items: flex-start; line-height: 1.65; }
+  & .check-row input { margin-top: 3px; accent-color: var(--primary); }
+  & .draft-filters { border-bottom: 1px solid var(--tool-edge); gap: 18px; }
+  & .draft-filters button { border-radius: 0; padding: 11px 4px; border-bottom: 3px solid transparent; font-size: 14px; }
+  & .draft-filters button[aria-pressed=true] { color: var(--primary-dark); border-color: var(--primary-dark); background: none; }
+  & .lead-card { color: var(--text); padding: 16px 18px; }
+  & .lead-card .status-pill { font-size: 12px; border-radius: 5px; }
+  & .status-pill.st-draft { background: #fbf2e4; color: #754f1f; }
+  & .lead-meta { margin-top: 7px; font-size: 13px; }
+  & .lead-detail { scroll-margin-top: 14px; border-top: 3px solid var(--primary-dark); }
+  & .lead-detail > h3 { color: var(--primary-dark); margin-bottom: 10px; }
+  & .event-list { font-size: 13px; }
+  & .event-list time { opacity: 1; }
+
+  @media (min-width: 1040px) {
+    & .lawyer-form { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    & .lawyer-form > :not(label), & .lawyer-form > label:has(textarea),
+    & .publish-fields > label:not(:nth-of-type(2), :nth-of-type(3)) { grid-column: 1 / -1; }
+  }
+  @media (max-width: 760px) {
+    & .lead-panel { padding: 18px 15px 30px; }
+    & .lead-panel > h2, & .lead-toolbar h2 { font-size: 21px; }
+    & .lead-panel > .muted { font-size: 13px; }
+    & :is(.work-history, .lawyer-form, .opinion-result, .lead-detail) { padding: 14px; }
+    & .laws-search-bar { padding: 6px; margin-top: 17px; }
+    & .laws-search-bar input { padding-left: 32px; background-position: 6px center; }
+    & .laws-search-bar button { min-width: 70px; padding-inline: 12px; font-size: 14px; }
+    & .scene-grid, & .template-picker { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+    & .scene-group { margin-top: 22px; }
+    & .scene-chip.active, & .template-chip { padding: 11px; min-height: 45px; gap: 4px; }
+    & .lead-card, & .source-card-head { padding: 14px; }
+    & .lead-toolbar { flex-direction: row; }
+    & .lead-detail > p { font-size: 14px; }
+    & .publish-fields .check-row { font-size: 13px; }
+    & .work-history-search-btn { min-height: 40px; }
+    & .template-preview-doc { padding: 12px; }
+  }
+}

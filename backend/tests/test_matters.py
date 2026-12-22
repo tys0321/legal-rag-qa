@@ -8,13 +8,12 @@ from app.repositories import matters as repo
 from app.services import matters as svc
 from app.services import user_records as records
 
+pytestmark = pytest.mark.mysql
+
 
 @pytest.fixture()
 def uid() -> int:
-    try:
-        db.init_db()
-    except Exception:
-        pytest.skip("MySQL 不可用")
+    db.init_db()
     row = db.query_one("SELECT id FROM users WHERE username = ?", ("matter_user",))
     if row:
         uid = int(row["id"])

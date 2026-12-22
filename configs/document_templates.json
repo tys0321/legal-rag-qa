@@ -1,688 +1,1619 @@
 {
-  "version": 4,
+  "version": 5,
   "watermark": "AI 生成草稿，须人工审核",
-  "disclaimer": "本文件由 AI 根据用户填写内容套用官方文书样式结构生成，仅供起草参考，不构成正式法律文书或律师意见。起诉状/答辩状/授权委托书结构参考最高人民法院《民事诉讼文书样式》；劳动仲裁申请书参考各地人社部门公开样式；离婚协议参考民政部门参考样板；律师函参考地方律师协会业务指引；裁判/检察文书参考最高法/最高检法律文书格式样本。使用前请由执业律师或办案人员根据个案修改并签名盖章。",
+  "disclaimer": "本文件由 AI 文书助手按填写内容套用模板生成，仅供起草参考。请按实际情况核对内容及受理要求，必要时请专业人士复核。",
   "templates": [
     {
       "id": "civil_complaint",
       "name": "民事起诉状",
       "category": "诉讼文书",
-      "description": "结构依据最高人民法院《民事起诉状（公民提起民事诉讼用）》样式。",
+      "description": "自然人起诉，列明请求、事实和证据。",
+      "audiences": [
+        "user",
+        "lawyer",
+        "judge",
+        "prosecutor"
+      ],
+      "printable": true,
+      "checklist": [
+        "按案件类型核对受理法院和适用的示范文本，多名当事人请在 Word 中逐人补充。",
+        "逐项核对金额、证据编号和副本份数，附证据材料及所需身份证明，签名并注明日期。"
+      ],
+      "references": [
+        {
+          "label": "最高法诉讼文书示范文本",
+          "url": "https://www.court.gov.cn/fabu/xiangqing/468671.html"
+        },
+        {
+          "label": "民事诉讼法",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+        },
+        {
+          "label": "民间借贷纠纷示范文本（PDF）",
+          "url": "https://zxfw.court.gov.cn/zxfw-statics/qsz/mjjdjf.pdf"
+        }
+      ],
       "fields": [
         {
           "key": "court",
           "label": "受诉法院",
           "type": "text",
           "required": true,
-          "placeholder": "某某区人民法院"
+          "group": "受理法院",
+          "example": "示例市乙区人民法院"
         },
         {
           "key": "plaintiff_name",
           "label": "原告姓名",
           "type": "text",
-          "required": true
+          "required": true,
+          "group": "原告",
+          "example": "示例甲"
         },
         {
           "key": "plaintiff_gender",
-          "label": "原告性别",
+          "label": "性别",
           "type": "text",
-          "required": false,
-          "placeholder": "男/女"
+          "required": true,
+          "group": "原告",
+          "example": "女"
         },
         {
           "key": "plaintiff_birth",
-          "label": "原告出生日期",
+          "label": "出生日期",
           "type": "text",
-          "required": false,
-          "placeholder": "××××年××月××日"
+          "required": true,
+          "group": "原告",
+          "example": "1991年5月8日"
         },
         {
           "key": "plaintiff_nation",
-          "label": "原告民族",
+          "label": "民族",
           "type": "text",
-          "required": false,
-          "placeholder": "汉族"
+          "required": true,
+          "group": "原告",
+          "example": "汉族"
         },
         {
           "key": "plaintiff_job",
-          "label": "原告工作单位和职务或职业",
+          "label": "职业和工作单位",
           "type": "text",
-          "required": false
+          "required": true,
+          "placeholder": "无工作单位请如实说明",
+          "group": "原告",
+          "example": "职员，示例科技有限公司"
         },
         {
           "key": "plaintiff_id",
-          "label": "原告身份证号",
+          "label": "身份证件号码",
           "type": "text",
-          "required": false
+          "required": false,
+          "placeholder": "仅在需要时填写",
+          "group": "原告",
+          "example": ""
         },
         {
           "key": "plaintiff_address",
-          "label": "原告住所地",
+          "label": "住所地",
           "type": "text",
           "required": true,
-          "placeholder": "住……（尽量写到门牌号）"
+          "group": "原告",
+          "example": "示例市甲区东路1号101室"
         },
         {
           "key": "plaintiff_phone",
-          "label": "原告联系方式",
+          "label": "联系电话",
           "type": "text",
           "required": true,
-          "placeholder": "11位手机号"
+          "group": "原告",
+          "example": "010-00000000"
         },
         {
           "key": "agent",
-          "label": "委托诉讼代理人（如有）",
+          "label": "委托诉讼代理人",
           "type": "text",
           "required": false,
-          "placeholder": "姓名，××律师事务所律师"
+          "placeholder": "如有，写明姓名、身份、单位和联系方式",
+          "group": "原告",
+          "example": ""
         },
         {
           "key": "defendant_name",
-          "label": "被告姓名/名称",
+          "label": "被告姓名或单位全称",
           "type": "text",
-          "required": true
+          "required": true,
+          "group": "被告",
+          "example": "示例乙"
         },
         {
           "key": "defendant_gender",
-          "label": "被告性别（自然人）",
+          "label": "性别",
           "type": "text",
-          "required": false
+          "required": false,
+          "group": "被告",
+          "example": "男"
+        },
+        {
+          "key": "defendant_birth",
+          "label": "出生日期",
+          "type": "text",
+          "required": false,
+          "group": "被告",
+          "example": ""
         },
         {
           "key": "defendant_job",
-          "label": "被告工作单位/职务（自然人）",
+          "label": "职业及单位或法定代表人信息",
           "type": "text",
-          "required": false
+          "required": false,
+          "group": "被告",
+          "example": ""
         },
         {
           "key": "defendant_address",
-          "label": "被告住所地",
+          "label": "住所地",
           "type": "text",
-          "required": true
+          "required": true,
+          "group": "被告",
+          "example": "示例市乙区西路2号202室"
         },
         {
           "key": "defendant_phone",
-          "label": "被告联系方式（如知悉）",
+          "label": "联系电话",
           "type": "text",
           "required": false,
-          "placeholder": "11位手机号"
+          "group": "被告",
+          "example": ""
         },
         {
           "key": "claims",
           "label": "诉讼请求",
           "type": "textarea",
           "required": true,
-          "placeholder": "分项列明，须具体可执行。例：一、……；二、本案诉讼费用由被告负担。"
+          "placeholder": "分项写明请求、金额及计算方式",
+          "group": "请求及理由",
+          "example": "1. 请求判令被告返还借款本金5000元。\n2. 请求判令被告承担本案诉讼费用。"
         },
         {
           "key": "facts",
           "label": "事实和理由",
           "type": "textarea",
           "required": true,
-          "placeholder": "先写纠纷经过（时间地点人物起因经过结果），再写法律依据。"
+          "placeholder": "按时间写明约定、履行、争议及依据",
+          "group": "请求及理由",
+          "example": "2026年1月8日，被告向原告借款5000元，原告当日转账。双方约定3月8日前归还。期满后经催要，被告尚未偿还。"
         },
         {
           "key": "evidence",
-          "label": "证据和证据来源，证人姓名和住所",
+          "label": "证据、来源和证明目的",
           "type": "textarea",
-          "required": false,
-          "placeholder": "1.……；2.……"
+          "required": true,
+          "placeholder": "逐件列明。涉及证人的，写明姓名和住所",
+          "group": "请求及理由",
+          "example": "1. 双方签订的收据复印件，证明约定的金额。\n2. 本人银行交易明细，证明实际转账日期及金额。"
         },
         {
           "key": "copies",
           "label": "起诉状副本份数",
           "type": "text",
-          "required": false,
-          "placeholder": "按被告人数，如：1"
+          "required": true,
+          "placeholder": "按对方当事人人数核对",
+          "group": "落款与附件",
+          "example": "1"
         },
         {
           "key": "date",
           "label": "落款日期",
           "type": "text",
-          "required": false,
-          "placeholder": "××××年××月××日"
+          "required": true,
+          "placeholder": "按实际签署日期填写，如 2026-05-08",
+          "group": "落款与附件",
+          "example": "2026年6月18日"
         }
       ],
-      "body": "# 民事起诉状\n\n> {{watermark}}\n\n**原告**：{{plaintiff_name}}，{{plaintiff_gender}}，{{plaintiff_birth}}生，{{plaintiff_nation}}，{{plaintiff_job}}，住{{plaintiff_address}}。身份证号：{{plaintiff_id}}。联系方式：{{plaintiff_phone}}。\n\n**委托诉讼代理人**：{{agent}}\n\n**被告**：{{defendant_name}}，{{defendant_gender}}，{{defendant_job}}，住{{defendant_address}}。联系方式：{{defendant_phone}}。\n\n**诉讼请求：**\n\n{{claims}}\n\n**事实和理由：**\n\n{{facts}}\n\n**证据和证据来源，证人姓名和住所：**\n\n{{evidence}}\n\n此致  \n**{{court}}**\n\n附：本起诉状副本{{copies}}份\n\n起诉人（签名）：{{plaintiff_name}}  \n{{date}}\n\n---\n{{disclaimer}}\n",
-      "audiences": [
-        "user",
-        "lawyer",
-        "judge",
-        "prosecutor"
+      "layout": [
+        "原告：{{plaintiff_name}}|，{{plaintiff_gender}}|，{{plaintiff_birth}}出生|，{{plaintiff_nation}}",
+        "职业及工作单位：{{plaintiff_job}}|　证件号码：{{plaintiff_id}}",
+        "住所地：{{plaintiff_address}}|　电话：{{plaintiff_phone}}",
+        "委托诉讼代理人：{{agent}}",
+        "被告：{{defendant_name}}|，{{defendant_gender}}|，{{defendant_birth}}出生",
+        "职业或单位负责人：{{defendant_job}}",
+        "住所地：{{defendant_address}}|　电话：{{defendant_phone}}",
+        {
+          "section": "诉讼请求",
+          "field": "claims",
+          "lines": 3
+        },
+        {
+          "section": "事实和理由",
+          "field": "facts",
+          "lines": 5
+        },
+        {
+          "section": "证据和证据来源，证人姓名和住所",
+          "field": "evidence",
+          "lines": 2
+        },
+        "此致　{{court}}",
+        "附：本起诉状副本{{copies}}份。",
+        {
+          "sign": "起诉人（签名）：________________"
+        },
+        {
+          "sign": "{{date}}"
+        }
       ]
     },
     {
       "id": "civil_defense",
       "name": "民事答辩状",
       "category": "诉讼文书",
-      "description": "结构依据最高人民法院《民事答辩状（公民对民事起诉提出答辩用）》样式。",
-      "fields": [
-        {
-          "key": "court",
-          "label": "受诉法院",
-          "type": "text",
-          "required": true
-        },
-        {
-          "key": "case_no",
-          "label": "案号",
-          "type": "text",
-          "required": false,
-          "placeholder": "（××××）……民初……号"
-        },
-        {
-          "key": "cause",
-          "label": "案由",
-          "type": "text",
-          "required": false,
-          "placeholder": "如：民间借贷纠纷"
-        },
-        {
-          "key": "opponent_name",
-          "label": "对方当事人（原告）",
-          "type": "text",
-          "required": true
-        },
-        {
-          "key": "respondent_name",
-          "label": "答辩人姓名/名称",
-          "type": "text",
-          "required": true
-        },
-        {
-          "key": "respondent_gender",
-          "label": "答辩人性别（自然人）",
-          "type": "text",
-          "required": false
-        },
-        {
-          "key": "respondent_birth",
-          "label": "答辩人出生日期",
-          "type": "text",
-          "required": false
-        },
-        {
-          "key": "respondent_nation",
-          "label": "答辩人民族",
-          "type": "text",
-          "required": false
-        },
-        {
-          "key": "respondent_job",
-          "label": "答辩人工作单位和职务或职业",
-          "type": "text",
-          "required": false
-        },
-        {
-          "key": "respondent_address",
-          "label": "答辩人住所地",
-          "type": "text",
-          "required": true
-        },
-        {
-          "key": "respondent_phone",
-          "label": "答辩人联系方式",
-          "type": "text",
-          "required": false,
-          "placeholder": "11位手机号"
-        },
-        {
-          "key": "agent",
-          "label": "委托诉讼代理人（如有）",
-          "type": "text",
-          "required": false
-        },
-        {
-          "key": "defense_points",
-          "label": "答辩意见",
-          "type": "textarea",
-          "required": true,
-          "placeholder": "对诉讼请求的意见及事实理由"
-        },
-        {
-          "key": "evidence",
-          "label": "证据和证据来源，证人姓名和住所",
-          "type": "textarea",
-          "required": false
-        },
-        {
-          "key": "copies",
-          "label": "答辩状副本份数",
-          "type": "text",
-          "required": false,
-          "placeholder": "1"
-        },
-        {
-          "key": "date",
-          "label": "落款日期",
-          "type": "text",
-          "required": false
-        }
-      ],
-      "body": "# 民事答辩状\n\n> {{watermark}}\n\n**答辩人**：{{respondent_name}}，{{respondent_gender}}，{{respondent_birth}}生，{{respondent_nation}}，{{respondent_job}}，住{{respondent_address}}。联系方式：{{respondent_phone}}。\n\n**委托诉讼代理人**：{{agent}}\n\n对**{{court}}**{{case_no}}{{opponent_name}}诉答辩人{{cause}}一案的起诉，答辩如下：\n\n{{defense_points}}\n\n**证据和证据来源，证人姓名和住所：**\n\n{{evidence}}\n\n此致  \n**{{court}}**\n\n附：本答辩状副本{{copies}}份\n\n答辩人（签名）：{{respondent_name}}  \n{{date}}\n\n---\n{{disclaimer}}\n",
+      "description": "自然人应诉，逐条回应原告诉请并说明依据。",
       "audiences": [
         "user",
         "lawyer",
         "judge",
         "prosecutor"
+      ],
+      "printable": true,
+      "checklist": [
+        "按案件类型核对受理法院和适用的示范文本，多名当事人请在 Word 中逐人补充。",
+        "逐项核对金额、证据编号和副本份数，附证据材料及所需身份证明，签名并注明日期。"
+      ],
+      "references": [
+        {
+          "label": "最高法诉讼文书示范文本",
+          "url": "https://www.court.gov.cn/fabu/xiangqing/468671.html"
+        },
+        {
+          "label": "民事诉讼法",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+        },
+        {
+          "label": "民间借贷纠纷示范文本（PDF）",
+          "url": "https://zxfw.court.gov.cn/zxfw-statics/dbz/mjjdjf.pdf"
+        }
+      ],
+      "fields": [
+        {
+          "key": "court",
+          "label": "受诉法院",
+          "type": "text",
+          "required": true,
+          "group": "案件信息",
+          "example": "示例市乙区人民法院"
+        },
+        {
+          "key": "case_no",
+          "label": "案号",
+          "type": "text",
+          "required": true,
+          "group": "案件信息",
+          "example": "（2026）示例民初123号"
+        },
+        {
+          "key": "cause",
+          "label": "案由",
+          "type": "text",
+          "required": true,
+          "group": "案件信息",
+          "example": "民间借贷纠纷"
+        },
+        {
+          "key": "opponent_name",
+          "label": "原告姓名或名称",
+          "type": "text",
+          "required": true,
+          "group": "案件信息",
+          "example": "示例甲"
+        },
+        {
+          "key": "respondent_name",
+          "label": "答辩人姓名",
+          "type": "text",
+          "required": true,
+          "group": "答辩人",
+          "example": "示例乙"
+        },
+        {
+          "key": "respondent_gender",
+          "label": "性别",
+          "type": "text",
+          "required": true,
+          "group": "答辩人",
+          "example": "女"
+        },
+        {
+          "key": "respondent_birth",
+          "label": "出生日期",
+          "type": "text",
+          "required": true,
+          "group": "答辩人",
+          "example": "1991年5月8日"
+        },
+        {
+          "key": "respondent_nation",
+          "label": "民族",
+          "type": "text",
+          "required": true,
+          "group": "答辩人",
+          "example": "汉族"
+        },
+        {
+          "key": "respondent_job",
+          "label": "职业和工作单位",
+          "type": "text",
+          "required": true,
+          "placeholder": "无工作单位请如实说明",
+          "group": "答辩人",
+          "example": "职员，示例科技有限公司"
+        },
+        {
+          "key": "respondent_id",
+          "label": "身份证件号码",
+          "type": "text",
+          "required": false,
+          "placeholder": "仅在需要时填写",
+          "group": "答辩人",
+          "example": ""
+        },
+        {
+          "key": "respondent_address",
+          "label": "住所地",
+          "type": "text",
+          "required": true,
+          "group": "答辩人",
+          "example": "示例市乙区西路2号202室"
+        },
+        {
+          "key": "respondent_phone",
+          "label": "联系电话",
+          "type": "text",
+          "required": true,
+          "group": "答辩人",
+          "example": "010-00000000"
+        },
+        {
+          "key": "agent",
+          "label": "委托诉讼代理人",
+          "type": "text",
+          "required": false,
+          "placeholder": "如有，写明姓名、身份、单位和联系方式",
+          "group": "答辩人",
+          "example": ""
+        },
+        {
+          "key": "defense_points",
+          "label": "答辩意见与理由",
+          "type": "textarea",
+          "required": true,
+          "placeholder": "逐条说明认可或争议的部分、理由及对应证据",
+          "group": "答辩内容",
+          "example": "请求驳回原告关于已还款2000元部分的请求。答辩人于2026年3月6日转账2000元，附言为归还借款。"
+        },
+        {
+          "key": "evidence",
+          "label": "证据、来源及证人信息",
+          "type": "textarea",
+          "required": false,
+          "group": "答辩内容",
+          "example": "本人银行转账回单，证明已偿还2000元。"
+        },
+        {
+          "key": "copies",
+          "label": "答辩状副本份数",
+          "type": "text",
+          "required": true,
+          "placeholder": "按对方当事人人数核对",
+          "group": "落款与附件",
+          "example": "1"
+        },
+        {
+          "key": "date",
+          "label": "落款日期",
+          "type": "text",
+          "required": true,
+          "placeholder": "按实际签署日期填写，如 2026-05-08",
+          "group": "落款与附件",
+          "example": "2026年6月18日"
+        }
+      ],
+      "layout": [
+        "答辩人：{{respondent_name}}|，{{respondent_gender}}|，{{respondent_birth}}出生|，{{respondent_nation}}",
+        "职业及工作单位：{{respondent_job}}|　证件号码：{{respondent_id}}",
+        "住所地：{{respondent_address}}|　电话：{{respondent_phone}}",
+        "委托诉讼代理人：{{agent}}",
+        "案号：{{case_no}}",
+        "原告：{{opponent_name}}|　案由：{{cause}}",
+        {
+          "section": "答辩意见及事实与理由",
+          "field": "defense_points",
+          "lines": 6
+        },
+        {
+          "section": "证据和证据来源，证人姓名和住所",
+          "field": "evidence",
+          "lines": 3
+        },
+        "此致　{{court}}",
+        "附：本答辩状副本{{copies}}份。",
+        {
+          "sign": "答辩人（签名）：________________"
+        },
+        {
+          "sign": "{{date}}"
+        }
       ]
     },
     {
       "id": "labor_arbitration",
       "name": "劳动人事争议仲裁申请书",
       "category": "劳动争议",
-      "description": "结构参考各地人社部门公开的《劳动人事争议仲裁申请书》样式。",
+      "description": "劳动者向用人单位主张工资等劳动权益。",
+      "audiences": [
+        "user",
+        "lawyer",
+        "judge",
+        "prosecutor"
+      ],
+      "printable": true,
+      "checklist": [
+        "核对当地仲裁委的申请表、管辖、时效以及双方送达地址。",
+        "附身份证明、单位登记信息和证据副本，列明每笔金额的期间与算法。"
+      ],
+      "references": [
+        {
+          "label": "劳动争议调解仲裁法",
+          "url": "https://chinajob.mohrss.gov.cn/h5/c/2022-07-15/356212.shtml"
+        },
+        {
+          "label": "劳动人事争议仲裁办案规则",
+          "url": "https://www.mohrss.gov.cn/xxgk2020/gzk/gz/202112/P020211229545889175624.pdf#page=9"
+        }
+      ],
       "fields": [
         {
           "key": "commission",
           "label": "仲裁委员会",
           "type": "text",
           "required": true,
-          "placeholder": "某某市劳动人事争议仲裁委员会"
+          "group": "受理机构",
+          "example": "示例市甲区劳动人事争议仲裁委员会"
         },
         {
           "key": "applicant_name",
-          "label": "申请人姓名",
+          "label": "劳动者姓名",
           "type": "text",
-          "required": true
+          "required": true,
+          "group": "申请人",
+          "example": "示例甲"
         },
         {
           "key": "applicant_gender",
-          "label": "申请人性别",
+          "label": "性别",
           "type": "text",
-          "required": false
+          "required": true,
+          "group": "申请人",
+          "example": "男"
         },
         {
           "key": "applicant_birth",
-          "label": "申请人出生日期",
+          "label": "出生日期",
           "type": "text",
-          "required": false
+          "required": true,
+          "group": "申请人",
+          "example": "1992年3月1日"
         },
         {
           "key": "applicant_nation",
-          "label": "申请人民族",
+          "label": "民族",
           "type": "text",
-          "required": false
+          "required": false,
+          "group": "申请人",
+          "example": "汉族"
         },
         {
           "key": "applicant_id",
-          "label": "申请人身份证号",
+          "label": "身份证件号码",
           "type": "text",
-          "required": false
+          "required": true,
+          "group": "申请人",
+          "example": "示例证件号甲"
         },
         {
           "key": "applicant_hukou",
-          "label": "户籍所在地",
+          "label": "户籍所在地或住所地",
           "type": "text",
-          "required": false
+          "required": true,
+          "group": "申请人",
+          "example": "示例市甲区东路1号101室"
         },
         {
           "key": "applicant_address",
-          "label": "现住址/有效通讯地址",
+          "label": "通讯地址",
           "type": "text",
-          "required": true
+          "required": true,
+          "group": "申请人",
+          "example": "示例市甲区东路1号101室"
         },
         {
           "key": "applicant_phone",
           "label": "联系电话",
           "type": "text",
+          "required": true,
+          "group": "申请人",
+          "example": "010-00000000"
+        },
+        {
+          "key": "work_unit",
+          "label": "工作单位",
+          "type": "text",
+          "required": true,
+          "group": "申请人",
+          "example": "示例商贸有限公司"
+        },
+        {
+          "key": "position",
+          "label": "职业或岗位",
+          "type": "text",
+          "required": true,
+          "group": "申请人",
+          "example": "仓库管理员"
+        },
+        {
+          "key": "hire_date",
+          "label": "入职日期",
+          "type": "text",
           "required": false,
-          "placeholder": "11位手机号"
+          "group": "申请人",
+          "example": "2025年9月1日"
         },
         {
           "key": "respondent_name",
-          "label": "被申请人（单位）名称",
+          "label": "用人单位全称",
           "type": "text",
-          "required": true
+          "required": true,
+          "group": "被申请人",
+          "example": "示例商贸有限公司"
         },
         {
           "key": "respondent_credit",
           "label": "统一社会信用代码",
           "type": "text",
-          "required": false
-        },
-        {
-          "key": "respondent_address",
-          "label": "被申请人住所地",
-          "type": "text",
-          "required": true
+          "required": false,
+          "group": "被申请人",
+          "example": ""
         },
         {
           "key": "respondent_legal",
-          "label": "法定代表人/主要负责人及职务",
+          "label": "法定代表人或主要负责人及职务",
           "type": "text",
-          "required": false
+          "required": true,
+          "group": "被申请人",
+          "example": "示例乙，总经理"
+        },
+        {
+          "key": "respondent_address",
+          "label": "单位住所地",
+          "type": "text",
+          "required": true,
+          "group": "被申请人",
+          "example": "示例市乙区西路2号202室"
+        },
+        {
+          "key": "respondent_mail",
+          "label": "单位通讯地址",
+          "type": "text",
+          "required": true,
+          "group": "被申请人",
+          "example": "示例市乙区西路2号202室"
         },
         {
           "key": "respondent_phone",
-          "label": "被申请人联系电话",
+          "label": "单位联系电话",
           "type": "text",
-          "required": false
-        },
-        {
-          "key": "hire_date",
-          "label": "入职时间",
-          "type": "text",
-          "required": false
-        },
-        {
-          "key": "position",
-          "label": "岗位/工种",
-          "type": "text",
-          "required": false
+          "required": true,
+          "group": "被申请人",
+          "example": "010-00000001"
         },
         {
           "key": "claims",
           "label": "仲裁请求",
           "type": "textarea",
           "required": true,
-          "placeholder": "分项列明，金额与期间须具体明确"
+          "placeholder": "逐项写清期间、金额和计算依据",
+          "group": "仲裁事项",
+          "example": "请求被申请人支付2026年4月、5月工资共12000元，每月6000元。"
         },
         {
           "key": "facts",
           "label": "事实和理由",
           "type": "textarea",
           "required": true,
-          "placeholder": "劳动关系建立、争议经过、法律依据"
+          "group": "仲裁事项",
+          "example": "双方约定月工资6000元，次月10日发放。申请人2026年4月、5月正常出勤，至今未收到这两个月的工资。"
         },
         {
           "key": "evidence",
-          "label": "证据和证据来源、证人姓名和住所",
+          "label": "证据及来源，证人姓名和住所",
           "type": "textarea",
-          "required": false
+          "required": true,
+          "group": "仲裁事项",
+          "example": "劳动合同及单位考勤记录，证明工资标准和出勤情况。"
         },
         {
           "key": "copies",
           "label": "申请书副本份数",
           "type": "text",
-          "required": false,
-          "placeholder": "按被申请人人数"
+          "required": true,
+          "placeholder": "按对方当事人人数核对",
+          "group": "落款与附件",
+          "example": "1"
         },
         {
           "key": "date",
           "label": "落款日期",
           "type": "text",
-          "required": false
+          "required": true,
+          "placeholder": "按实际签署日期填写，如 2026-05-08",
+          "group": "落款与附件",
+          "example": "2026年6月18日"
         }
       ],
-      "body": "# 劳动人事争议仲裁申请书\n\n> {{watermark}}\n\n**申请人**：{{applicant_name}}，{{applicant_gender}}，{{applicant_birth}}生，{{applicant_nation}}，身份证号码：{{applicant_id}}，户籍所在地：{{applicant_hukou}}，现住址（有效通讯地址）：{{applicant_address}}，联系电话：{{applicant_phone}}。\n\n**被申请人**：{{respondent_name}}，统一社会信用代码：{{respondent_credit}}，住所地：{{respondent_address}}，法定代表人（主要负责人）：{{respondent_legal}}，联系电话：{{respondent_phone}}。\n\n入职时间：{{hire_date}}　岗位/工种：{{position}}\n\n**仲裁请求：**\n\n{{claims}}\n\n**事实和理由：**\n\n{{facts}}\n\n**证据和证据来源，证人姓名和住所：**\n\n{{evidence}}\n\n此致  \n**{{commission}}**\n\n申请人（签名捺印）：{{applicant_name}}  \n{{date}}\n\n附：本申请书副本{{copies}}份。\n\n---\n{{disclaimer}}\n",
-      "audiences": [
-        "user",
-        "lawyer",
-        "judge",
-        "prosecutor"
-      ]
-    },
-    {
-      "id": "divorce_agreement",
-      "name": "离婚协议书",
-      "category": "婚姻家事",
-      "description": "结构参考民政部门《离婚协议书》参考样板（自愿离婚、子女、财产、债务）。",
-      "fields": [
+      "layout": [
+        "申请人：{{applicant_name}}|，{{applicant_gender}}|，{{applicant_birth}}出生|，{{applicant_nation}}",
+        "证件号码：{{applicant_id}}|　联系电话：{{applicant_phone}}",
+        "住所地：{{applicant_hukou}}",
+        "通讯地址：{{applicant_address}}",
+        "工作单位：{{work_unit}}",
+        "岗位：{{position}}|　入职日期：{{hire_date}}",
+        "被申请人：{{respondent_name}}",
+        "统一社会信用代码：{{respondent_credit}}",
+        "法定代表人或主要负责人及职务：{{respondent_legal}}|　电话：{{respondent_phone}}",
+        "住所地：{{respondent_address}}",
+        "通讯地址：{{respondent_mail}}",
         {
-          "key": "party_a",
-          "label": "男方姓名",
-          "type": "text",
-          "required": true
+          "section": "仲裁请求",
+          "field": "claims",
+          "lines": 2
         },
         {
-          "key": "party_a_id",
-          "label": "男方身份证件号码",
-          "type": "text",
-          "required": true
+          "section": "事实和理由",
+          "field": "facts",
+          "lines": 3
         },
         {
-          "key": "party_a_address",
-          "label": "男方住址",
-          "type": "text",
-          "required": false
+          "section": "证据和证据来源，证人姓名和住所",
+          "field": "evidence",
+          "lines": 2
+        },
+        "此致　{{commission}}",
+        "附：本申请书副本{{copies}}份。",
+        {
+          "sign": "申请人（签名）：________________"
         },
         {
-          "key": "party_b",
-          "label": "女方姓名",
-          "type": "text",
-          "required": true
-        },
-        {
-          "key": "party_b_id",
-          "label": "女方身份证件号码",
-          "type": "text",
-          "required": true
-        },
-        {
-          "key": "party_b_address",
-          "label": "女方住址",
-          "type": "text",
-          "required": false
-        },
-        {
-          "key": "marriage_date",
-          "label": "结婚登记日期",
-          "type": "text",
-          "required": true,
-          "placeholder": "××××年××月××日"
-        },
-        {
-          "key": "registry",
-          "label": "结婚登记机关",
-          "type": "text",
-          "required": false,
-          "placeholder": "某某民政局"
-        },
-        {
-          "key": "reason",
-          "label": "离婚原因",
-          "type": "text",
-          "required": false,
-          "placeholder": "如：感情破裂、性格不合"
-        },
-        {
-          "key": "children",
-          "label": "子女抚养、探视及抚养费约定",
-          "type": "textarea",
-          "required": true,
-          "placeholder": "无共同子女须写明「双方无共同子女」"
-        },
-        {
-          "key": "property",
-          "label": "夫妻共同财产处理",
-          "type": "textarea",
-          "required": true,
-          "placeholder": "房产写明地址；无财产写明「双方无共同财产」"
-        },
-        {
-          "key": "debts",
-          "label": "债权债务处理",
-          "type": "textarea",
-          "required": true,
-          "placeholder": "无共同债权债务须写明"
-        },
-        {
-          "key": "other",
-          "label": "其他约定",
-          "type": "textarea",
-          "required": false
-        },
-        {
-          "key": "date",
-          "label": "签署日期",
-          "type": "text",
-          "required": false
+          "sign": "{{date}}"
         }
-      ],
-      "body": "# 离婚协议书\n\n> {{watermark}}\n\n**男方**：{{party_a}}，身份证件号码：{{party_a_id}}，住址：{{party_a_address}}。\n\n**女方**：{{party_b}}，身份证件号码：{{party_b_id}}，住址：{{party_b_address}}。\n\n我们双方于{{marriage_date}}在{{registry}}登记结婚。婚后因{{reason}}，经双方协议达成离婚意愿，并对子女、财产、债务等事项协商一致，协议如下：\n\n**一、自愿离婚**\n\n{{party_a}}与{{party_b}}自愿离婚。\n\n**二、子女抚养安排**\n\n{{children}}\n\n**三、夫妻共同财产处理**\n\n{{property}}\n\n**四、债权债务处理**\n\n{{debts}}\n\n**五、其他约定**\n\n{{other}}\n\n**六、效力与份数**\n\n1. 本协议书为双方自愿签订，对男女双方均有法律约束力，违约方应负法律责任。  \n2. 本协议自双方取得《离婚证》之日起生效。  \n3. 本协议一式三份，男女双方各持一份，婚姻登记机关存档一份。\n\n我们自愿离婚，双方均具有完全民事行为能力，完全同意本协议书的各项安排，亦无其它不同意见。\n\n男方（签名）：____________　　女方（签名）：____________  \n日期：{{date}}　　　　　　　　日期：{{date}}\n\n---\n{{disclaimer}}\n",
-      "audiences": [
-        "user",
-        "lawyer",
-        "judge",
-        "prosecutor"
-      ]
-    },
-    {
-      "id": "lease_supplement",
-      "name": "房屋租赁合同补充协议",
-      "category": "房屋租赁",
-      "description": "常用房屋租赁合同补充/变更协议结构（当事人、鉴于条款、变更内容、效力）。",
-      "fields": [
-        {
-          "key": "landlord",
-          "label": "出租人（甲方）",
-          "type": "text",
-          "required": true
-        },
-        {
-          "key": "landlord_id",
-          "label": "甲方证件号/信用代码",
-          "type": "text",
-          "required": false
-        },
-        {
-          "key": "tenant",
-          "label": "承租人（乙方）",
-          "type": "text",
-          "required": true
-        },
-        {
-          "key": "tenant_id",
-          "label": "乙方证件号",
-          "type": "text",
-          "required": false
-        },
-        {
-          "key": "original_contract",
-          "label": "原合同名称及签订日期/编号",
-          "type": "text",
-          "required": true
-        },
-        {
-          "key": "address",
-          "label": "租赁房屋坐落",
-          "type": "text",
-          "required": true
-        },
-        {
-          "key": "changes",
-          "label": "补充/变更条款",
-          "type": "textarea",
-          "required": true,
-          "placeholder": "分条写明租金、租期、押金、维修等变更"
-        },
-        {
-          "key": "effective_date",
-          "label": "本补充协议生效日",
-          "type": "text",
-          "required": false
-        },
-        {
-          "key": "date",
-          "label": "签署日期",
-          "type": "text",
-          "required": false
-        }
-      ],
-      "body": "# 房屋租赁合同补充协议\n\n> {{watermark}}\n\n**甲方（出租人）**：{{landlord}}（证件号/信用代码：{{landlord_id}}）  \n**乙方（承租人）**：{{tenant}}（证件号：{{tenant_id}}）\n\n**鉴于：**\n\n甲、乙双方于{{original_contract}}就坐落于**{{address}}**的房屋签订《房屋租赁合同》（下称「原合同」）。现双方经协商一致，就原合同未尽事宜或变更事项订立本补充协议，以资共同遵守。\n\n**第一条　补充/变更内容**\n\n{{changes}}\n\n**第二条　效力**\n\n1. 本补充协议是原合同的组成部分，与原合同具有同等法律效力。  \n2. 本补充协议与原合同约定不一致的，以本补充协议为准；本补充协议未约定的，仍按原合同执行。  \n3. 本补充协议自{{effective_date}}起生效（未填写则以双方签字/盖章之日为准）。  \n4. 本协议一式贰份，甲乙双方各执壹份，具有同等法律效力。\n\n甲方（签字/盖章）：____________　　乙方（签字/盖章）：____________  \n日期：{{date}}　　　　　　　　　　日期：{{date}}\n\n---\n{{disclaimer}}\n",
-      "audiences": [
-        "user",
-        "lawyer",
-        "judge",
-        "prosecutor"
       ]
     },
     {
       "id": "consumer_complaint",
       "name": "消费投诉书",
       "category": "消费维权",
-      "description": "结构依据中消协《受理消费者投诉工作导则》对投诉材料要素的要求。",
+      "description": "个人生活消费纠纷，向市场监管部门申请调解。",
+      "audiences": [
+        "user",
+        "lawyer",
+        "judge",
+        "prosecutor"
+      ],
+      "printable": true,
+      "checklist": [
+        "核对营业执照或店铺公示的经营者全称和地址，确认受理部门。",
+        "保留订单、付款、协商记录和商品照片，分开处理消费调解与违法线索举报。"
+      ],
+      "references": [
+        {
+          "label": "市场监督管理投诉举报处理办法",
+          "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2026/art_e4d03a20c0fd49769e408c7bf3791ff5.html"
+        }
+      ],
       "fields": [
         {
           "key": "recipient",
           "label": "受理单位",
           "type": "text",
           "required": true,
-          "placeholder": "某某消费者协会 / 市场监督管理局"
+          "group": "受理部门",
+          "example": "示例市乙区市场监督管理局"
         },
         {
           "key": "complainant",
-          "label": "投诉人姓名",
+          "label": "姓名",
           "type": "text",
-          "required": true
-        },
-        {
-          "key": "complainant_id",
-          "label": "投诉人身份证号",
-          "type": "text",
-          "required": false
+          "required": true,
+          "group": "投诉人",
+          "example": "示例甲"
         },
         {
           "key": "phone",
           "label": "联系电话",
           "type": "text",
           "required": true,
-          "placeholder": "11位手机号"
+          "group": "投诉人",
+          "example": "010-00000000"
         },
         {
           "key": "address",
-          "label": "联系地址/邮编",
+          "label": "通讯地址",
           "type": "text",
-          "required": true
+          "required": true,
+          "group": "投诉人",
+          "example": "示例市甲区东路1号101室"
+        },
+        {
+          "key": "complainant_id",
+          "label": "身份证件号码",
+          "type": "text",
+          "required": false,
+          "placeholder": "仅在办理需要时填写",
+          "group": "投诉人",
+          "example": ""
         },
         {
           "key": "merchant",
-          "label": "被投诉经营者名称",
+          "label": "经营者全称",
           "type": "text",
-          "required": true
+          "required": true,
+          "group": "被投诉人",
+          "example": "示例商贸有限公司"
         },
         {
           "key": "merchant_address",
-          "label": "被投诉人地址",
+          "label": "经营者地址",
           "type": "text",
-          "required": false
+          "required": true,
+          "group": "被投诉人",
+          "example": "示例市乙区西路2号202室"
         },
         {
           "key": "merchant_contact",
-          "label": "被投诉人联系人及电话",
+          "label": "联系人及电话",
           "type": "text",
-          "required": false
+          "required": false,
+          "group": "被投诉人",
+          "example": ""
         },
         {
           "key": "purchase_info",
-          "label": "购买/接受服务的时间、地点、品名、规格、数量、价格",
+          "label": "交易情况",
           "type": "textarea",
-          "required": true
+          "required": true,
+          "placeholder": "时间、地点、商品或服务、数量、价格和订单号",
+          "group": "争议与诉求",
+          "example": "2026年5月6日在被投诉人店内购买台灯一盏，实付129元。"
         },
         {
           "key": "problem",
-          "label": "损害事实、争议过程及与经营者协商情况",
+          "label": "争议经过",
           "type": "textarea",
-          "required": true
+          "required": true,
+          "group": "争议与诉求",
+          "example": "5月7日首次使用发现无法点亮。次日到店要求换货，双方未能协商一致。"
         },
         {
           "key": "demands",
-          "label": "明确、具体的投诉请求",
+          "label": "请求调解的事项",
           "type": "textarea",
           "required": true,
-          "placeholder": "修理/更换/退货/退款/赔偿等"
+          "placeholder": "明确金额、商品数量或其他解决方案",
+          "group": "争议与诉求",
+          "example": "请求协调经营者更换同型号、可正常使用的台灯一盏。"
         },
         {
           "key": "evidence",
-          "label": "证据清单",
+          "label": "所附材料",
           "type": "textarea",
           "required": false,
-          "placeholder": "发票、订单、聊天记录等"
+          "group": "争议与诉求",
+          "example": "购物小票、支付凭证和故障视频各一份。"
         },
         {
           "key": "date",
           "label": "落款日期",
           "type": "text",
-          "required": false
+          "required": true,
+          "placeholder": "按实际签署日期填写，如 2026-05-08",
+          "group": "落款与附件",
+          "example": "2026年6月18日"
         }
       ],
-      "body": "# 投诉书\n\n> {{watermark}}\n\n**投诉人**：{{complainant}}，身份证号码：{{complainant_id}}，联系地址：{{address}}，联系电话：{{phone}}。\n\n**被投诉人**：{{merchant}}，地址：{{merchant_address}}，联系人及电话：{{merchant_contact}}。\n\n**一、消费基本情况**\n\n{{purchase_info}}\n\n**二、事实与理由**\n\n{{problem}}\n\n**三、投诉请求**\n\n{{demands}}\n\n**四、证据材料**\n\n{{evidence}}\n\n此致  \n**{{recipient}}**\n\n投诉人（签名）：{{complainant}}  \n{{date}}\n\n---\n{{disclaimer}}\n",
+      "layout": [
+        "{{recipient}}：",
+        "投诉人：{{complainant}}|　电话：{{phone}}|　证件号码：{{complainant_id}}",
+        "通讯地址：{{address}}",
+        "被投诉人：{{merchant}}|　联系人及电话：{{merchant_contact}}",
+        "经营者地址：{{merchant_address}}",
+        "因生活消费发生争议，现申请调解。",
+        {
+          "section": "交易情况",
+          "field": "purchase_info",
+          "lines": 3
+        },
+        {
+          "section": "争议经过",
+          "field": "problem",
+          "lines": 4
+        },
+        {
+          "section": "调解请求",
+          "field": "demands",
+          "lines": 3
+        },
+        {
+          "section": "所附材料",
+          "field": "evidence",
+          "lines": 2
+        },
+        {
+          "sign": "投诉人（签名）：________________"
+        },
+        {
+          "sign": "{{date}}"
+        }
+      ]
+    },
+    {
+      "id": "power_of_attorney",
+      "name": "授权委托书",
+      "category": "诉讼文书",
+      "description": "自然人委托一人代理民事诉讼，逐项填写权限及期限。",
       "audiences": [
         "user",
         "lawyer",
         "judge",
         "prosecutor"
+      ],
+      "printable": true,
+      "checklist": [
+        "核实代理资格，按法院要求附身份证明、亲属关系证明或其他代理材料。",
+        "逐项列明权限。如需和解、变更或放弃诉请、上诉等特别授权，须逐项明确，勿只写全权代理。"
+      ],
+      "references": [
+        {
+          "label": "最高法授权委托书样式",
+          "url": "https://www.court.gov.cn/susongyangshi/xiangqing/51.html"
+        },
+        {
+          "label": "民事诉讼法",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+        }
+      ],
+      "fields": [
+        {
+          "key": "principal",
+          "label": "姓名",
+          "type": "text",
+          "required": true,
+          "group": "委托人",
+          "example": "示例甲"
+        },
+        {
+          "key": "principal_gender",
+          "label": "性别",
+          "type": "text",
+          "required": false,
+          "group": "委托人",
+          "example": "女"
+        },
+        {
+          "key": "principal_birth",
+          "label": "出生日期",
+          "type": "text",
+          "required": false,
+          "group": "委托人",
+          "example": "1992年3月1日"
+        },
+        {
+          "key": "principal_nation",
+          "label": "民族",
+          "type": "text",
+          "required": false,
+          "group": "委托人",
+          "example": "汉族"
+        },
+        {
+          "key": "principal_job",
+          "label": "工作单位和职业",
+          "type": "text",
+          "required": false,
+          "group": "委托人",
+          "example": ""
+        },
+        {
+          "key": "principal_id",
+          "label": "证件号码",
+          "type": "text",
+          "required": false,
+          "group": "委托人",
+          "example": ""
+        },
+        {
+          "key": "principal_address",
+          "label": "住所地",
+          "type": "text",
+          "required": true,
+          "group": "委托人",
+          "example": "示例市甲区东路1号101室"
+        },
+        {
+          "key": "principal_phone",
+          "label": "电话",
+          "type": "text",
+          "required": true,
+          "group": "委托人",
+          "example": "010-00000000"
+        },
+        {
+          "key": "agent",
+          "label": "姓名",
+          "type": "text",
+          "required": true,
+          "group": "受委托人",
+          "example": "示例乙"
+        },
+        {
+          "key": "agent_role",
+          "label": "代理身份及与委托人关系",
+          "type": "text",
+          "required": true,
+          "group": "受委托人",
+          "example": "委托人的父亲"
+        },
+        {
+          "key": "agent_firm",
+          "label": "所在单位",
+          "type": "text",
+          "required": false,
+          "group": "受委托人",
+          "example": ""
+        },
+        {
+          "key": "agent_address",
+          "label": "联系地址",
+          "type": "text",
+          "required": true,
+          "group": "受委托人",
+          "example": "示例市乙区西路2号202室"
+        },
+        {
+          "key": "agent_phone",
+          "label": "电话",
+          "type": "text",
+          "required": true,
+          "group": "受委托人",
+          "example": "010-00000001"
+        },
+        {
+          "key": "court",
+          "label": "受理法院",
+          "type": "text",
+          "required": true,
+          "group": "委托事项",
+          "example": "示例市乙区人民法院"
+        },
+        {
+          "key": "case_info",
+          "label": "当事人、案由和案号（如有）",
+          "type": "text",
+          "required": true,
+          "group": "委托事项",
+          "example": "示例甲与示例丙民间借贷纠纷"
+        },
+        {
+          "key": "powers",
+          "label": "授权事项与具体权限",
+          "type": "textarea",
+          "required": true,
+          "placeholder": "列明可以代办的事项，特别授权请逐项写明",
+          "group": "委托事项",
+          "example": "仅限参加庭审、提交证据、发表辩论意见。"
+        },
+        {
+          "key": "term",
+          "label": "代理阶段和期限",
+          "type": "text",
+          "required": true,
+          "group": "委托事项",
+          "example": "自签署之日起至本案一审审理终结之日止。"
+        },
+        {
+          "key": "date",
+          "label": "落款日期",
+          "type": "text",
+          "required": true,
+          "placeholder": "按实际签署日期填写，如 2026-05-08",
+          "group": "落款与附件",
+          "example": "2026年6月18日"
+        }
+      ],
+      "layout": [
+        "委托人：{{principal}}|，{{principal_gender}}|，{{principal_birth}}出生|，{{principal_nation}}",
+        "工作单位及职业：{{principal_job}}|　证件号码：{{principal_id}}",
+        "住所地：{{principal_address}}|　电话：{{principal_phone}}",
+        "受委托人：{{agent}}",
+        "身份及关系：{{agent_role}}|　所在单位：{{agent_firm}}",
+        "联系地址：{{agent_address}}|　电话：{{agent_phone}}",
+        "现委托上述受委托人在下列案件中担任本人的诉讼代理人。",
+        {
+          "section": "当事人及案由",
+          "field": "case_info",
+          "lines": 2
+        },
+        {
+          "section": "委托事项和代理权限",
+          "field": "powers",
+          "lines": 5
+        },
+        {
+          "section": "代理阶段及期限",
+          "field": "term",
+          "lines": 2
+        },
+        "此致　{{court}}",
+        {
+          "sign": "委托人（签名）：________________"
+        },
+        {
+          "sign": "{{date}}"
+        }
+      ]
+    },
+    {
+      "id": "evidence_list",
+      "name": "证据目录",
+      "category": "诉讼文书",
+      "description": "按编号列明证据来源、页码和每份材料要证明的事实。",
+      "audiences": [
+        "user",
+        "lawyer",
+        "judge",
+        "prosecutor"
+      ],
+      "printable": true,
+      "checklist": [
+        "将证据按目录顺序编号并连续编页，检查扫描件是否完整清晰。",
+        "注明原件或复制件，保留原始载体，核对副本份数和提交期限。"
+      ],
+      "references": [
+        {
+          "label": "最高法民事诉讼须知",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/78652.html"
+        },
+        {
+          "label": "民事诉讼法",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+        }
+      ],
+      "fields": [
+        {
+          "key": "court",
+          "label": "受理法院",
+          "type": "text",
+          "required": true,
+          "group": "案件信息",
+          "example": "示例市乙区人民法院"
+        },
+        {
+          "key": "case_no",
+          "label": "案号",
+          "type": "text",
+          "required": false,
+          "group": "案件信息",
+          "example": "（2026）示例民初123号"
+        },
+        {
+          "key": "case_info",
+          "label": "当事人及案由",
+          "type": "text",
+          "required": true,
+          "group": "案件信息",
+          "example": "示例甲与示例乙民间借贷纠纷"
+        },
+        {
+          "key": "submitter",
+          "label": "提交人及诉讼地位",
+          "type": "text",
+          "required": true,
+          "group": "案件信息",
+          "example": "示例甲，原告"
+        },
+        {
+          "key": "phone",
+          "label": "联系电话",
+          "type": "text",
+          "required": true,
+          "group": "案件信息",
+          "example": "010-00000000"
+        },
+        {
+          "key": "materials",
+          "label": "证据条目",
+          "type": "textarea",
+          "required": true,
+          "placeholder": "每件另起一行，写序号、名称、来源、形式、份数、页码和证明目的",
+          "group": "证据明细",
+          "example": "1. 借条，双方签署，复印件1份，第1页，证明借款合意及还款日。\n2. 转账回单，银行出具，打印件1份，第2页，证明5000元已交付。"
+        },
+        {
+          "key": "remarks",
+          "label": "备注",
+          "type": "textarea",
+          "required": false,
+          "group": "证据明细",
+          "example": "借条原件由提交人保管。"
+        },
+        {
+          "key": "date",
+          "label": "落款日期",
+          "type": "text",
+          "required": true,
+          "placeholder": "按实际签署日期填写，如 2026-05-08",
+          "group": "落款与附件",
+          "example": "2026年6月18日"
+        }
+      ],
+      "layout": [
+        "受理法院：{{court}}",
+        "案号：{{case_no}}",
+        "当事人及案由：{{case_info}}",
+        "提交人：{{submitter}}|　电话：{{phone}}",
+        {
+          "section": "序号、名称、来源、形式、份数、页码及证明目的",
+          "field": "materials",
+          "lines": 14
+        },
+        {
+          "section": "备注",
+          "field": "remarks",
+          "lines": 2
+        },
+        {
+          "sign": "提交人（签名或盖章）：________________"
+        },
+        {
+          "sign": "{{date}}"
+        }
+      ]
+    },
+    {
+      "id": "payment_notice",
+      "name": "催款函",
+      "category": "日常往来",
+      "description": "个人就已到期款项发函，写清依据、余额和付款期限。",
+      "audiences": [
+        "user",
+        "lawyer",
+        "judge",
+        "prosecutor"
+      ],
+      "printable": true,
+      "checklist": [
+        "逐笔核对到期日、已付金额和未付余额，确认收款方式及收件人。",
+        "留存函件副本、寄送凭证和签收记录。涉及争议金额或时效时请单独核实。"
+      ],
+      "references": [
+        {
+          "label": "民法典",
+          "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html"
+        }
+      ],
+      "fields": [
+        {
+          "key": "recipient",
+          "label": "收件人姓名或全称",
+          "type": "text",
+          "required": true,
+          "group": "收发双方",
+          "example": "示例乙"
+        },
+        {
+          "key": "sender",
+          "label": "发函人姓名",
+          "type": "text",
+          "required": true,
+          "group": "收发双方",
+          "example": "示例甲"
+        },
+        {
+          "key": "phone",
+          "label": "发函人联系电话",
+          "type": "text",
+          "required": true,
+          "group": "收发双方",
+          "example": "010-00000000"
+        },
+        {
+          "key": "basis",
+          "label": "款项依据与履行情况",
+          "type": "textarea",
+          "required": true,
+          "group": "欠款明细",
+          "example": "双方于2026年1月8日签订借款协议，本人当日转账5000元，约定于3月8日归还。已收到还款2000元。"
+        },
+        {
+          "key": "balance",
+          "label": "尚欠金额及币种",
+          "type": "text",
+          "required": true,
+          "placeholder": "写明币种、本金及其他款项的计算依据",
+          "group": "欠款明细",
+          "example": "人民币3000元"
+        },
+        {
+          "key": "deadline",
+          "label": "请求付款的最后日期",
+          "type": "text",
+          "required": true,
+          "group": "欠款明细",
+          "example": "2026年7月8日"
+        },
+        {
+          "key": "method",
+          "label": "付款方式",
+          "type": "textarea",
+          "required": true,
+          "group": "欠款明细",
+          "example": "请按双方借款协议中已确认的收款方式转账，附言注明还款。"
+        },
+        {
+          "key": "attachments",
+          "label": "附件",
+          "type": "textarea",
+          "required": false,
+          "group": "欠款明细",
+          "example": "转账回单复印件一份。"
+        },
+        {
+          "key": "date",
+          "label": "落款日期",
+          "type": "text",
+          "required": true,
+          "placeholder": "按实际签署日期填写，如 2026-05-08",
+          "group": "落款与附件",
+          "example": "2026年6月18日"
+        }
+      ],
+      "layout": [
+        "{{recipient}}：",
+        {
+          "section": "款项依据与履行情况",
+          "field": "basis",
+          "lines": 6
+        },
+        "截至本函出具日，尚欠金额为{{balance}}。",
+        "请于{{deadline}}前（含当日）支付上述款项。",
+        {
+          "section": "付款方式",
+          "field": "method",
+          "lines": 3
+        },
+        "如已付款或对金额有异议，请联系本人核对并提供相关凭证。",
+        "发函人：{{sender}}|　联系电话：{{phone}}",
+        {
+          "section": "附件",
+          "field": "attachments",
+          "lines": 2
+        },
+        {
+          "sign": "发函人（签名）：________________"
+        },
+        {
+          "sign": "{{date}}"
+        }
+      ]
+    },
+    {
+      "id": "lease_supplement",
+      "name": "房屋租赁合同补充协议",
+      "category": "合同协议",
+      "description": "双方已达成一致，修改原租赁合同的指定条款。",
+      "audiences": [
+        "user",
+        "lawyer",
+        "judge",
+        "prosecutor"
+      ],
+      "printable": true,
+      "checklist": [
+        "核对原合同编号、房屋地址、出租权限和双方身份。",
+        "逐条写明原条款、变更内容、执行起始日和结算方式，双方各留一份签署件。"
+      ],
+      "references": [
+        {
+          "label": "民法典",
+          "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html"
+        }
+      ],
+      "fields": [
+        {
+          "key": "landlord",
+          "label": "出租人",
+          "type": "text",
+          "required": true,
+          "group": "签约双方",
+          "example": "示例甲"
+        },
+        {
+          "key": "landlord_id",
+          "label": "出租人证件号或信用代码",
+          "type": "text",
+          "required": false,
+          "group": "签约双方",
+          "example": ""
+        },
+        {
+          "key": "tenant",
+          "label": "承租人",
+          "type": "text",
+          "required": true,
+          "group": "签约双方",
+          "example": "示例乙"
+        },
+        {
+          "key": "tenant_id",
+          "label": "承租人证件号或信用代码",
+          "type": "text",
+          "required": false,
+          "group": "签约双方",
+          "example": ""
+        },
+        {
+          "key": "original_contract",
+          "label": "合同名称、签订日期及编号",
+          "type": "text",
+          "required": true,
+          "group": "原合同",
+          "example": "2026年1月1日签订的《房屋租赁合同》"
+        },
+        {
+          "key": "address",
+          "label": "房屋坐落",
+          "type": "text",
+          "required": true,
+          "group": "原合同",
+          "example": "示例市甲区东路1号101室"
+        },
+        {
+          "key": "changes",
+          "label": "具体变更条款",
+          "type": "textarea",
+          "required": true,
+          "placeholder": "按条列明变更前后内容、起算日及费用结算",
+          "group": "补充约定",
+          "example": "将原合同第三条的租金变更为每月人民币2600元，从2026年7月起执行。付款时间及方式沿用原合同。"
+        },
+        {
+          "key": "effective_date",
+          "label": "约定生效日",
+          "type": "text",
+          "required": true,
+          "group": "补充约定",
+          "example": "2026年7月1日"
+        },
+        {
+          "key": "date",
+          "label": "落款日期",
+          "type": "text",
+          "required": true,
+          "placeholder": "按实际签署日期填写，如 2026-05-08",
+          "group": "落款与附件",
+          "example": "2026年6月18日"
+        }
+      ],
+      "layout": [
+        "甲方（出租人）：{{landlord}}|　证件号或信用代码：{{landlord_id}}",
+        "乙方（承租人）：{{tenant}}|　证件号或信用代码：{{tenant_id}}",
+        "原合同：{{original_contract}}",
+        "房屋坐落：{{address}}",
+        "经双方协商一致，就原合同作如下补充约定。",
+        {
+          "section": "一、补充及变更条款",
+          "field": "changes",
+          "lines": 9
+        },
+        "二、本协议与原合同约定不一致的部分，以本协议为准。原合同其他条款继续履行。",
+        "三、双方签署本协议，约定生效日为{{effective_date}}。本协议一式两份，双方各执一份。",
+        {
+          "sign": "甲方（签名或盖章）：________________"
+        },
+        {
+          "sign": "乙方（签名或盖章）：________________"
+        },
+        {
+          "sign": "{{date}}"
+        }
+      ]
+    },
+    {
+      "id": "divorce_agreement",
+      "name": "离婚协议书",
+      "category": "婚姻家庭",
+      "description": "双方自愿协议离婚，就子女、财产和债务达成一致。",
+      "audiences": [
+        "user",
+        "lawyer",
+        "judge",
+        "prosecutor"
+      ],
+      "printable": true,
+      "checklist": [
+        "确认自愿并逐项核对抚养、探望、财产和债务安排。没有相关事项也请如实写明。",
+        "提前向登记机关确认文本份数和签署方式。涉及房贷、股权或债权人权益时建议先请律师复核。"
+      ],
+      "references": [
+        {
+          "label": "民法典",
+          "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html"
+        }
+      ],
+      "fields": [
+        {
+          "key": "party_a",
+          "label": "男方姓名",
+          "type": "text",
+          "required": true,
+          "group": "双方身份",
+          "example": "示例甲"
+        },
+        {
+          "key": "party_a_id",
+          "label": "男方证件号码",
+          "type": "text",
+          "required": true,
+          "group": "双方身份",
+          "example": "示例证件号甲"
+        },
+        {
+          "key": "party_a_address",
+          "label": "男方住址",
+          "type": "text",
+          "required": false,
+          "group": "双方身份",
+          "example": "示例市甲区东路1号101室"
+        },
+        {
+          "key": "party_b",
+          "label": "女方姓名",
+          "type": "text",
+          "required": true,
+          "group": "双方身份",
+          "example": "示例乙"
+        },
+        {
+          "key": "party_b_id",
+          "label": "女方证件号码",
+          "type": "text",
+          "required": true,
+          "group": "双方身份",
+          "example": "示例证件号乙"
+        },
+        {
+          "key": "party_b_address",
+          "label": "女方住址",
+          "type": "text",
+          "required": false,
+          "group": "双方身份",
+          "example": "示例市乙区西路2号202室"
+        },
+        {
+          "key": "marriage_date",
+          "label": "结婚登记日期",
+          "type": "text",
+          "required": true,
+          "group": "婚姻登记",
+          "example": "2019年5月6日"
+        },
+        {
+          "key": "registry",
+          "label": "结婚登记机关",
+          "type": "text",
+          "required": false,
+          "group": "婚姻登记",
+          "example": "示例市甲区民政局"
+        },
+        {
+          "key": "reason",
+          "label": "离婚原因",
+          "type": "text",
+          "required": false,
+          "group": "婚姻登记",
+          "example": ""
+        },
+        {
+          "key": "children",
+          "label": "子女安排",
+          "type": "textarea",
+          "required": true,
+          "placeholder": "直接抚养、费用金额与支付期限、教育医疗支出、探望安排",
+          "group": "协商结果",
+          "example": "双方无共同子女。"
+        },
+        {
+          "key": "property",
+          "label": "共同财产分割",
+          "type": "textarea",
+          "required": true,
+          "placeholder": "逐项列明归属、交付或过户期限和费用",
+          "group": "协商结果",
+          "example": "共同存款共计人民币20000元，由双方各分得10000元，男方于领取离婚证后5日内向女方支付10000元。双方确认无其他共同财产。"
+        },
+        {
+          "key": "debts",
+          "label": "债权和债务处理",
+          "type": "textarea",
+          "required": true,
+          "placeholder": "列明债权人、金额、承担方式和清偿期限",
+          "group": "协商结果",
+          "example": "双方确认无共同债权和共同债务。"
+        },
+        {
+          "key": "other",
+          "label": "其他约定",
+          "type": "textarea",
+          "required": false,
+          "group": "协商结果",
+          "example": ""
+        },
+        {
+          "key": "date",
+          "label": "落款日期",
+          "type": "text",
+          "required": true,
+          "placeholder": "按实际签署日期填写，如 2026-05-08",
+          "group": "落款与附件",
+          "example": "2026年6月18日"
+        }
+      ],
+      "layout": [
+        "男方：{{party_a}}|　证件号码：{{party_a_id}}",
+        "住址：{{party_a_address}}",
+        "女方：{{party_b}}|　证件号码：{{party_b_id}}",
+        "住址：{{party_b_address}}",
+        "双方于{{marriage_date}}登记结婚。|登记机关：{{registry}}",
+        "离婚原因：{{reason}}",
+        "双方自愿离婚，经协商一致，达成以下协议。",
+        {
+          "section": "一、子女抚养、费用及探望",
+          "field": "children",
+          "lines": 3
+        },
+        {
+          "section": "二、共同财产分割",
+          "field": "property",
+          "lines": 3
+        },
+        {
+          "section": "三、债权和债务处理",
+          "field": "debts",
+          "lines": 2
+        },
+        {
+          "section": "四、其他约定",
+          "field": "other",
+          "lines": 2
+        },
+        "双方确认已阅读并理解本协议内容，本协议自双方完成离婚登记之日起生效。",
+        {
+          "sign": "男方（签名）：________________"
+        },
+        {
+          "sign": "女方（签名）：________________"
+        },
+        {
+          "sign": "{{date}}"
+        }
       ]
     },
     {
@@ -764,109 +1695,7 @@
       ],
       "body": "# 律师函\n\n> {{watermark}}\n\n{{doc_no}}\n\n**{{addressee}}：**\n\n{{law_firm}}（以下简称「本所」）系依法设立的律师事务所。本所受**{{client_name}}**（以下简称「委托人」）委托，指派本所**{{lawyer_name}}**律师就贵方与委托人之间**{{matter}}**一事，依据相关法律法规规定，特致函如下：\n\n**一、委托人陈述的基本事实**\n\n{{facts}}\n\n以上事实系根据委托人向本所提供的陈述及材料整理。\n\n**二、法律分析及法律后果**\n\n{{legal_basis}}\n\n**三、解决问题的方法及建议**\n\n为妥善解决上述纠纷、避免诉累，本律师建议：\n\n{{demands}}\n\n如贵方既不及时回复，也不按上述方案履行，可能导致双方分歧加深，委托人将依法通过协商、调解、仲裁或诉讼等途径维护自身合法权益，并保留向贵方主张因此产生的合理费用的权利。请贵方慎重考虑。\n\n本律师函所依据的事实及证据系由委托人提供，且委托人已对其真实性、完整性、准确性负责；并不排除贵方与委托人对客观事实的认知有所出入。贵方如对本函涉及事实有异议，或对问题解决有其他合理建议，请直接与本律师联系。\n\n本律师函不得以任何方式被解释为委托人对权利作任何放弃、对义务作任何增加。\n\n特此函告。\n\n律师联系方式：{{lawyer_phone}}\n\n**{{law_firm}}**（盖章）  \n律师：{{lawyer_name}}（签名）  \n{{date}}\n\n---\n{{disclaimer}}  \n**特别提示**：正式律师函须由执业律师审核署名并由律师事务所盖章后发出。\n",
       "audiences": [
-        "lawyer",
-        "user"
-      ]
-    },
-    {
-      "id": "power_of_attorney",
-      "name": "授权委托书",
-      "category": "通用文书",
-      "description": "结构依据最高人民法院《授权委托书（公民委托诉讼代理人用）》样式。",
-      "fields": [
-        {
-          "key": "principal",
-          "label": "委托人",
-          "type": "text",
-          "required": true
-        },
-        {
-          "key": "principal_gender",
-          "label": "委托人性别",
-          "type": "text",
-          "required": false
-        },
-        {
-          "key": "principal_birth",
-          "label": "委托人出生日期",
-          "type": "text",
-          "required": false
-        },
-        {
-          "key": "principal_nation",
-          "label": "委托人民族",
-          "type": "text",
-          "required": false
-        },
-        {
-          "key": "principal_job",
-          "label": "委托人工作单位和职务或职业",
-          "type": "text",
-          "required": false
-        },
-        {
-          "key": "principal_address",
-          "label": "委托人住所地",
-          "type": "text",
-          "required": true
-        },
-        {
-          "key": "principal_phone",
-          "label": "委托人联系方式",
-          "type": "text",
-          "required": false,
-          "placeholder": "11位手机号"
-        },
-        {
-          "key": "principal_id",
-          "label": "委托人身份证号",
-          "type": "text",
-          "required": false
-        },
-        {
-          "key": "agent",
-          "label": "受委托人",
-          "type": "text",
-          "required": true
-        },
-        {
-          "key": "agent_firm",
-          "label": "受委托人单位",
-          "type": "text",
-          "required": false,
-          "placeholder": "××律师事务所律师 / 或写明与委托人关系"
-        },
-        {
-          "key": "agent_phone",
-          "label": "受委托人联系方式",
-          "type": "text",
-          "required": false
-        },
-        {
-          "key": "case_info",
-          "label": "案件当事人及案由",
-          "type": "text",
-          "required": true,
-          "placeholder": "在……一案中"
-        },
-        {
-          "key": "powers",
-          "label": "委托事项与权限",
-          "type": "textarea",
-          "required": true,
-          "placeholder": "一般授权或特别授权（承认、放弃、变更诉讼请求，和解，反诉，上诉等须特别授权）"
-        },
-        {
-          "key": "date",
-          "label": "签署日期",
-          "type": "text",
-          "required": false
-        }
-      ],
-      "body": "# 授权委托书\n\n> {{watermark}}\n\n**委托人**：{{principal}}，{{principal_gender}}，{{principal_birth}}出生，{{principal_nation}}，{{principal_job}}，住{{principal_address}}。联系方式：{{principal_phone}}。身份证号：{{principal_id}}。\n\n**受委托人**：{{agent}}，{{agent_firm}}，联系方式：{{agent_phone}}。\n\n现委托{{agent}}在**{{case_info}}**中，作为我方参加诉讼的委托诉讼代理人。\n\n**委托事项与权限如下：**\n\n{{powers}}\n\n（说明：代为承认、放弃、变更诉讼请求，进行和解，提起反诉或者上诉，必须有委托人的特别授权。）\n\n委托人（签名）：____________  \n{{date}}\n\n---\n{{disclaimer}}\n",
-      "audiences": [
-        "lawyer",
-        "user"
+        "lawyer"
       ]
     },
     {

@@ -22,7 +22,6 @@ class FakeStore(VectorStore):
         ]
         self._ids = [f"{m['doc_id']}#{m['chunk_index']}" for m in self._metas]
         self._id_set = set(self._ids)
-        self._vectors = []
         self._loaded = True
 
 

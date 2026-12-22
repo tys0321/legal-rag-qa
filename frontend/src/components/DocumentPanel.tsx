@@ -49,8 +49,8 @@ export default function DocumentPanel() {
               <span className="doc-meta">
                 {d.category} · {d.chunks} 块
               </span>
-              {d.effective_status && d.effective_status !== "现行有效" && (
-                <span className={`src-tag st-${statusCls(d.effective_status)}`}>
+              {d.effective_status && (
+                <span className={`src-tag st-${statusCls(d.effective_status)}`} title={d.effective_detail}>
                   {d.effective_status}
                 </span>
               )}
@@ -73,6 +73,7 @@ export default function DocumentPanel() {
 }
 
 function statusCls(status: string): string {
+  if (status === "现行有效") return "ok";
   if (status === "已废止") return "repealed";
   if (status === "已修订") return "revised";
   return "partial";

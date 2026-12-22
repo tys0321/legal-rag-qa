@@ -54,9 +54,13 @@ function BarChart({
 }
 
 export default function AdminDashboard({ data, days, onDaysChange, onGoto }: Props) {
-  const s = data.summary;
-  const roleTotal = data.roles.reduce((a, r) => a + r.count, 0) || 1;
-  const catMax = Math.max(1, ...data.kb_categories.map((c) => c.chunks));
+  const s = {
+    lawyer_pending: 0, lawyer_approved: 0, feedback_useful: 0, feedback_useless: 0,
+    avg_messages_per_session: 0, ...data.summary,
+  };
+  const { roles = [], kb_categories: categories = [] } = data;
+  const roleTotal = roles.reduce((a, r) => a + r.count, 0) || 1;
+  const catMax = Math.max(1, ...categories.map((c) => c.chunks));
 
   return (
     <div className="db-board">
@@ -119,9 +123,9 @@ export default function AdminDashboard({ data, days, onDaysChange, onGoto }: Pro
       </div>
 
       <div className="db-charts">
-        <BarChart title="每日消息量" series={data.daily_messages} color="#1a365d" />
-        <BarChart title="每日新会话" series={data.daily_sessions} color="#2a5ee8" />
-        <BarChart title="每日新注册" series={data.daily_new_users} color="#c9a227" />
+        <BarChart title="每日消息量" series={data.daily_messages ?? []} color="#1a365d" />
+        <BarChart title="每日新会话" series={data.daily_sessions ?? []} color="#2a5ee8" />
+        <BarChart title="每日新注册" series={data.daily_new_users ?? []} color="#c9a227" />
       </div>
 
       <div className="db-split">
@@ -132,11 +136,11 @@ export default function AdminDashboard({ data, days, onDaysChange, onGoto }: Pro
               用户管理
             </button>
           </div>
-          {data.roles.length === 0 ? (
+          {roles.length === 0 ? (
             <p className="ac-empty">暂无用户数据</p>
           ) : (
             <ul className="db-role-list">
-              {data.roles.map((r) => {
+              {roles.map((r) => {
                 const pct = Math.round((r.count / roleTotal) * 100);
                 return (
                   <li key={r.role}>
@@ -163,11 +167,11 @@ export default function AdminDashboard({ data, days, onDaysChange, onGoto }: Pro
               知识库
             </button>
           </div>
-          {data.kb_categories.length === 0 ? (
+          {categories.length === 0 ? (
             <p className="ac-empty">暂无入库文档</p>
           ) : (
             <ul className="db-cat-list">
-              {data.kb_categories.slice(0, 8).map((c) => (
+              {categories.slice(0, 8).map((c) => (
                 <li key={c.name}>
                   <div className="db-cat-meta">
                     <strong>{c.name}</strong>

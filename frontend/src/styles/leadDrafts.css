@@ -1,0 +1,76 @@
+.lead-editor, .my-consultations {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.lead-editor .publish-fields {
+  padding: 0;
+  margin-inline: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.lead-editor .publish-fields h3 {
+  margin: 10px 0 0;
+  color: var(--primary);
+  font-size: 16px;
+}
+.lead-editor .draft-save {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px 18px;
+  background: #eef5f6;
+  border-radius: 10px;
+  padding: 14px;
+}
+.lead-editor .draft-save p {
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 0;
+}
+.lead-editor .draft-save [role] { grid-column: 1 / -1; }
+.lead-editor .draft-save [role=status] { color: #146353; font-weight: 600; }
+.lead-editor .draft-save button { background: #fff; }
+.lead-editor .draft-toolbar, .my-consultations .draft-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.lead-editor .draft-toolbar .danger { color: #ab3838; }
+.my-consultations .draft-filters {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+.my-consultations .draft-filters button {
+  border: 0;
+  color: var(--text-2);
+  background: transparent;
+  padding: 10px 12px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.my-consultations .draft-filters button[aria-pressed=true] {
+  color: #155e55;
+  background: #dceeea;
+  font-weight: 600;
+}
+.my-consultations .lead-list { grid-template-columns: minmax(0, 1fr); }
+.my-consultations .case-notice { margin-bottom: 12px; }
+.my-consultations .draft-explain { margin: 0 0 16px; color: var(--text-2); font-size: 14px; }
+.my-consultations .lead-card-top strong { font-size: 16px; line-height: 1.5; }
+.my-consultations .draft-meta p { margin: 8px 0 0; color: var(--text); font-size: 14px; }
+.my-consultations .draft-meta > div { flex: 1 1 180px; }
+.lead-editor > h2 { font-size: 22px; margin: 12px 0 8px; color: var(--primary); }
+.lead-editor > p { line-height: 1.6; }
+.my-consultations .lead-card .status-pill { flex-shrink: 0; }
+.my-consultations .draft-meta span:last-child { color: #156957; font-weight: 600; }
+.my-consultations .lead-detail > p { white-space: pre-wrap; }
+
+@media (max-width: 560px) {
+  .my-consultations .lead-toolbar { flex-direction: row; align-items: center; }
+  .my-consultations .lead-toolbar h2 { font-size: 21px; }
+  .lead-panel.lead-editor, .lead-panel.my-consultations { padding: 15px 14px 30px; }
+  .lead-editor .draft-save { grid-template-columns: minmax(0, 1fr); }
+  .lead-editor .publish-fields button, .lead-editor .draft-toolbar button { min-height: 42px; }
+}

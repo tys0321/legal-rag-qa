@@ -14,9 +14,12 @@ interface Props {
   /** 外部灌入字段（如要件补侦提示） */
   seedValues?: Record<string, string>;
   seedScene?: string;
+  linkedMatter?: MatterItem;
+  onSaved?: () => void;
+  onEdited?: () => void;
 }
 
-export default function ProDraftPanel({ mode, seedValues, seedScene }: Props) {
+export default function ProDraftPanel({ mode, seedValues, seedScene, linkedMatter, onSaved, onEdited }: Props) {
   const cfg = DRAFT_CONFIG[mode];
   const [scene, setScene] = useState(cfg.scenes[0] || "");
   const [values, setValues] = useState<Record<string, string>>({});
@@ -41,9 +44,9 @@ export default function ProDraftPanel({ mode, seedValues, seedScene }: Props) {
     setResult(null);
     setErr("");
     setActiveRecordId(null);
-    setMatterId("");
-    api.listMatters(mode).then(setMatters).catch(() => setMatters([]));
-  }, [mode]);
+    setMatterId(linkedMatter?.id ?? "");
+    if (!linkedMatter) api.listMatters(mode).then(setMatters).catch(() => setMatters([]));
+  }, [mode, linkedMatter?.id]);
 
   useEffect(() => {
     if (!seedValues) return;
@@ -63,7 +66,7 @@ export default function ProDraftPanel({ mode, seedValues, seedScene }: Props) {
   const showPreview = (row: OpinionResult, recordId?: number | null) => {
     setResult(row);
     setActiveRecordId(recordId ?? null);
-    if (row.scene) setScene(row.scene);
+    if (!recordId && row.scene) setScene(row.scene);
     const open: Record<string, boolean> = {};
     cfg.sectionOrder.forEach((s, i) => {
       open[s.key] = i < 2;
@@ -74,12 +77,13 @@ export default function ProDraftPanel({ mode, seedValues, seedScene }: Props) {
     });
     window.dispatchEvent(
       new CustomEvent("app:toast", {
-        detail: { message: recordId ? "已打开历史草稿" : "草稿已生成", type: "success" },
+        detail: { message: recordId ? "已打开历史草稿" : row.blocked ? "本次未生成草稿，请查看风险提示" : "草稿已生成", type: row.blocked ? "warn" : "success" },
       }),
     );
   };
 
   const generate = async () => {
+    if (!window.confirm("确认已获授权并完成脱敏？生成时会把当前表单内容发送给云端 AI。")) return;
     setBusy(true);
     setErr("");
     try {
@@ -90,6 +94,10 @@ export default function ProDraftPanel({ mode, seedValues, seedScene }: Props) {
         })
         .filter(Boolean);
       const question = (values[cfg.questionKey] || "").trim();
+      if (Array.from(parts.join("\n\n")).length > 12000) {
+        setErr("案情摘要连同栏目名称最多 12000 字，请缩短后重试。原文已保留。");
+        return;
+      }
       const slot_answers: Record<string, string> = {};
       cfg.fields.forEach((f) => {
         const v = (values[f.key] || "").trim();
@@ -101,10 +109,11 @@ export default function ProDraftPanel({ mode, seedValues, seedScene }: Props) {
         question,
         slot_answers,
         mode,
-        matter_id: matterId === "" ? null : Number(matterId),
+        matter_id: linkedMatter?.id ?? (matterId === "" ? null : Number(matterId)),
       });
       setTick((n) => n + 1);
-      showPreview(res, res.record_id ?? null);
+      showPreview(res);
+      if (!res.blocked && res.record_id) onSaved?.();
     } catch (e) {
       setResult(null);
       setErr(e instanceof Error ? e.message : "生成失败");
@@ -136,6 +145,8 @@ export default function ProDraftPanel({ mode, seedValues, seedScene }: Props) {
     <label key={f.key}>
       {f.label}
       <textarea
+        disabled={busy}
+        maxLength={f.key === cfg.questionKey ? 1000 : undefined}
         value={values[f.key] || ""}
         onChange={(e) => setValues((prev) => ({ ...prev, [f.key]: e.target.value }))}
         rows={f.rows || 3}
@@ -149,12 +160,18 @@ export default function ProDraftPanel({ mode, seedValues, seedScene }: Props) {
       <h2>{cfg.title}</h2>
       <p className="muted">{cfg.blurb}</p>
 
-      <WorkHistory
+      {!linkedMatter && <WorkHistory
         kind="opinion"
+        disabled={busy}
+        onRemoved={id => {
+          if (activeRecordId && (!id || id === activeRecordId)) {
+            setResult(null); setActiveRecordId(null);
+          }
+        }}
         tick={tick}
         activeId={activeRecordId}
         onOpen={(payload, meta) => showPreview(payload as unknown as OpinionResult, meta.id)}
-      />
+      />}
 
       {result && (
         <div
@@ -217,10 +234,13 @@ export default function ProDraftPanel({ mode, seedValues, seedScene }: Props) {
         </div>
       )}
 
-      <div className="lawyer-form">
+      <div className="lawyer-form" onChangeCapture={() => {
+        setResult(null); setActiveRecordId(null); setErr(""); onEdited?.();
+      }}>
         <label>
           {cfg.sceneLabel}
-          <select value={scene} onChange={(e) => setScene(e.target.value)}>
+          <select value={scene} disabled={busy} onChange={(e) => setScene(e.target.value)}>
+            {scene && !cfg.scenes.includes(scene) && <option value={scene}>{scene}</option>}
             {cfg.scenes.map((s) => (
               <option key={s} value={s}>
                 {s}
@@ -228,9 +248,10 @@ export default function ProDraftPanel({ mode, seedValues, seedScene }: Props) {
             ))}
           </select>
         </label>
-        <label>
+        {linkedMatter ? <p className="muted">关联案件 · {linkedMatter.title}。请核对并脱敏后再提交云端 AI 生成草稿。</p> : <label>
           关联案件（可选）
           <select
+            disabled={busy}
             value={matterId === "" ? "" : String(matterId)}
             onChange={(e) => setMatterId(e.target.value ? Number(e.target.value) : "")}
           >
@@ -241,7 +262,7 @@ export default function ProDraftPanel({ mode, seedValues, seedScene }: Props) {
               </option>
             ))}
           </select>
-        </label>
+        </label>}
 
         {cfg.layout === "pleadings" ? (
           <>

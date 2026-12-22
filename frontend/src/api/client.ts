@@ -4,7 +4,7 @@ import type {
   AdminAccess,
   AdminLogItem,
   AdminStats,
-  AdminUserItem,
+  AdminUserList,
   DashboardData,
   AuthResponse,
   ChatRequest,
@@ -17,6 +17,7 @@ import type {
   CaseSearchResult,
   LawSearchResult,
   LeadCreateBody,
+  LeadDraftBody,
   LeadItem,
   LawyerProfile,
   OpinionResult,
@@ -37,6 +38,7 @@ import type {
   SystemStatus,
   UploadResponse,
   UserInfo,
+  UserMatterDraft,
 } from "./types";
 
 const BASE = ""; // 同源部署（后端托管构建产物）或 Vite dev 代理
@@ -70,7 +72,16 @@ export const tokenStore = {
   },
 };
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit, read?: (resp: Response) => Promise<T>): Promise<T> {
   const headers: Record<string, string> = { ...(init?.headers as Record<string, string>) };
   if (!(init?.body instanceof FormData)) {
     headers["Content-Type"] = "application/json";
@@ -98,19 +109,43 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     let detail = `HTTP ${resp.status}`;
     try {
       const body = await resp.json();
-      detail = body.error || body.detail || detail;
+      // FastAPI 校验失败时 detail 为对象数组，不能直接渲染，也不回显原始输入。
+      const message = body.error || body.detail;
+      if (typeof message === "string") detail = message;
+      else if (resp.status === 422) detail = "请检查填写内容的格式和长度后重试。";
     } catch {
       /* 忽略解析失败 */
     }
     // 401/403 不发全局 toast（组件内已有上下文提示）
-    if (resp.status !== 401 && resp.status !== 403) {
+    const handledConflict = resp.status === 409 && path.startsWith("/api/matters");
+    if (resp.status !== 401 && resp.status !== 403 && !handledConflict) {
       window.dispatchEvent(
         new CustomEvent("app:toast", { detail: { message: detail, type: "error" } }),
       );
     }
-    throw new Error(detail);
+    throw new ApiError(detail, resp.status);
   }
-  return (await resp.json()) as T;
+  return read ? read(resp) : (await resp.json()) as T;
+}
+
+async function downloadDocument(path: string, title: string, format: "docx" | "pdf", body?: object) {
+  const init = body ? { method: "POST", body: JSON.stringify(body) } : undefined;
+  const blob = await request(path, init, response => response.blob());
+  if (!blob.size || /text\/html|application\/json/i.test(blob.type)) throw new Error("没有收到有效的文书文件，请重试。");
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const safe = (title || "").replace(/[\\/:*?"<>|]/g, "").slice(0, 80) || "导出文档";
+  a.href = url;
+  a.download = `${safe}.${format}`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+// 草稿只传这四项，避免把完整发布表单里的联系方式和授权带到草稿接口。
+function draftBody({ title, summary, scene, region }: LeadDraftBody): string {
+  return JSON.stringify({ title, summary, scene, region });
 }
 
 export const api = {
@@ -208,8 +243,8 @@ export const api = {
   adminAccess(): Promise<AdminAccess> {
     return request<AdminAccess>("/api/admin/access");
   },
-  adminUsers(): Promise<{ users: AdminUserItem[] }> {
-    return request<{ users: AdminUserItem[] }>("/api/admin/users");
+  adminUsers(): Promise<AdminUserList> {
+    return request<AdminUserList>("/api/admin/users");
   },
   adminStats(): Promise<AdminStats> {
     return request<AdminStats>("/api/admin/stats");
@@ -360,6 +395,18 @@ export const api = {
       body: JSON.stringify(body),
     });
   },
+  createLeadDraft(body: LeadDraftBody): Promise<LeadItem> {
+    return request<LeadItem>("/api/leads/drafts", { method: "POST", body: draftBody(body) });
+  },
+  updateLeadDraft(leadId: number, body: LeadDraftBody): Promise<LeadItem> {
+    return request<LeadItem>(`/api/leads/${leadId}/draft`, { method: "PUT", body: draftBody(body) });
+  },
+  publishLeadDraft(leadId: number, body: LeadCreateBody): Promise<LeadItem> {
+    return request<LeadItem>(`/api/leads/${leadId}/publish`, { method: "POST", body: JSON.stringify(body) });
+  },
+  deleteLeadDraft(leadId: number): Promise<{ ok: boolean }> {
+    return request<{ ok: boolean }>(`/api/leads/${leadId}/draft`, { method: "DELETE" });
+  },
   claimLead(leadId: number): Promise<LeadItem> {
     return request<LeadItem>(`/api/leads/${leadId}/claim`, {
       method: "POST",
@@ -443,6 +490,18 @@ export const api = {
   getTemplate(id: string): Promise<TemplateDetail> {
     return request<TemplateDetail>(`/api/templates/${id}`);
   },
+  previewTemplate(id: string, fields: Record<string, string>): Promise<TemplateFillResult> {
+    return request<TemplateFillResult>(`/api/templates/${id}/preview`, {
+      method: "POST",
+      body: JSON.stringify({ fields }),
+    });
+  },
+  blankTemplate(id: string, name: string): Promise<void> {
+    return downloadDocument(`/api/templates/${id}/blank?format=docx`, `${name}（空白）`, "docx");
+  },
+  printTemplate(id: string, name: string, fields: Record<string, string>, format: "docx" | "pdf"): Promise<void> {
+    return downloadDocument(`/api/templates/${id}/print`, name, format, { fields, format, confirmed: true });
+  },
   fillTemplate(id: string, fields: Record<string, string>): Promise<TemplateFillResult> {
     return request<TemplateFillResult>(`/api/templates/${id}`, {
       method: "POST",
@@ -485,6 +544,12 @@ export const api = {
   },
 
   // ---- 案件工作区 ----
+  previewMatter(sessionId: string): Promise<UserMatterDraft> {
+    return request("/api/matters/preview", {
+      method: "POST",
+      body: JSON.stringify({ session_id: sessionId }),
+    });
+  },
   listMatters(roleMode?: string): Promise<import("./types").MatterItem[]> {
     const q = roleMode ? `?role_mode=${encodeURIComponent(roleMode)}` : "";
     return request(`/api/matters${q}`);
@@ -501,6 +566,15 @@ export const api = {
   },
   getMatter(id: number): Promise<import("./types").MatterItem> {
     return request(`/api/matters/${id}`);
+  },
+  getCaseGuidance(id: number): Promise<import("./types").CaseGuidance> {
+    return request(`/api/matters/${id}/guidance`);
+  },
+  getCaseFollowUp(id: number): Promise<import("./types").CaseFollowUp> {
+    return request(`/api/matters/${id}/follow-up`);
+  },
+  answerCaseFollowUp(id: number, body: { key: string; answer: string }): Promise<import("./types").MatterArtifact> {
+    return request(`/api/matters/${id}/follow-up`, { method: "POST", body: JSON.stringify(body) });
   },
   updateMatter(
     id: number,
@@ -520,6 +594,14 @@ export const api = {
   },
   listMatterArtifacts(id: number): Promise<import("./types").MatterArtifact[]> {
     return request(`/api/matters/${id}/artifacts`);
+  },
+  previewMaterial(id: number, file: File): Promise<import("./types").MaterialPreview> {
+    const body = new FormData();
+    body.append("file", file);
+    return request(`/api/matters/${id}/material-preview`, { method: "POST", body });
+  },
+  analyzeMatter(id: number, body: { text: string; consent: true }): Promise<import("./types").MatterArtifact> {
+    return request(`/api/matters/${id}/analysis`, { method: "POST", body: JSON.stringify(body) });
   },
   addMatterArtifact(
     id: number,
@@ -652,32 +734,7 @@ export const api = {
     });
   },
 
-  async downloadExport(title: string, markdown: string, format: "docx" | "pdf"): Promise<void> {
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
-    const token = tokenStore.get();
-    if (token) headers.Authorization = `Bearer ${token}`;
-    const resp = await fetch("/api/export", {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ title, markdown, format }),
-    });
-    if (!resp.ok) {
-      let detail = `导出失败（HTTP ${resp.status}）`;
-      try {
-        const body = await resp.json();
-        detail = body.error || body.detail || detail;
-      } catch {
-        /* 二进制错误体 */
-      }
-      throw new Error(detail);
-    }
-    const blob = await resp.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    const safe = (title || "导出文档").replace(/[\\/:*?"<>|]/g, "").slice(0, 80) || "导出文档";
-    a.href = url;
-    a.download = `${safe}.${format === "pdf" ? "pdf" : "docx"}`;
-    a.click();
-    URL.revokeObjectURL(url);
+  downloadExport(title: string, markdown: string, format: "docx" | "pdf"): Promise<void> {
+    return downloadDocument("/api/export", title, format, { title, markdown, format });
   },
 };

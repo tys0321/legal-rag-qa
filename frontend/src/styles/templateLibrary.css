@@ -1,0 +1,124 @@
+.templates-panel {
+  --tpl-line: var(--tool-edge, #dfe5ed);
+  --tpl-ink: var(--primary-dark, #163659);
+  --tpl-gold: var(--tool-accent, #b2884a);
+  overflow-wrap: anywhere;
+}
+.templates-panel summary {
+  color: var(--tpl-ink);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.7;
+}
+.templates-panel summary::marker { color: var(--tpl-gold); }
+.tpl-history { margin-block: 14px; }
+.tpl-history-preview, .tpl-result, .tpl-editor, .tpl-form { scroll-margin-top: 18px; }
+.tpl-filters {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(110px,25%);
+  gap: 10px;
+  margin-top: 18px;
+}
+.tpl-filters :is(input, select), .tpl-group :is(input, textarea) {
+  border: 1px solid var(--tpl-line);
+  border-radius: 7px;
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  padding: 10px 12px;
+  font: inherit;
+  font-weight: 400;
+  color: var(--text);
+  line-height: 1.55;
+  background: #fff;
+}
+.tpl-group textarea { resize: vertical; }
+.tpl-group :is(input, textarea)[readonly] { background-color: #f7f9fc; }
+.tpl-group [aria-invalid=true] { box-shadow: 0 0 0 1px #bb574a; }
+.tpl-group :is(input, textarea)::placeholder { color: #748296; font-size: 13px; }
+.tpl-group .field-error { color: #ab3825; font-size: 13px; }
+.tpl-form, .tpl-history-preview {
+  margin-top: 22px;
+  padding: clamp(18px, 3vw, 32px);
+  background: #fff;
+  border: 1px solid var(--tpl-line);
+  border-top: 3px solid var(--tpl-ink);
+  border-radius: 10px;
+  font-size: 14px;
+  box-shadow: var(--lift);
+}
+.templates-panel :is(.tpl-form, .tpl-history-preview) h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  color: var(--tpl-ink);
+}
+.tpl-form header > p { margin: 0; line-height: 1.7; color: var(--text-2); }
+.tpl-form p.muted { margin: 10px 0; font-size: 13px; line-height: 1.7; }
+.tpl-actions, .tpl-references, .tpl-progress {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-block: 14px;
+}
+.tpl-actions button { margin: 0; min-height: 40px; font-size: 14px; }
+.tpl-actions .btn-row { margin: 0; }
+.tpl-actions button:disabled { opacity: .55; cursor: not-allowed; }
+.tpl-tips { padding: 12px 16px; border-radius: 8px; background: #f7f8fa; }
+.tpl-tips ul { margin: 6px 0 0; padding-left: 19px; line-height: 1.8; }
+.tpl-tips li::marker { color: var(--tpl-gold); }
+.tpl-references { font-size: 13px; color: var(--text-2); }
+.tpl-references a { color: var(--primary); text-underline-offset: 3px; }
+.tpl-progress { margin: 22px 0 0; color: var(--text-2); font-size: 13px; }
+.tpl-progress progress { flex: 1; min-width: 68px; height: 6px; accent-color: var(--tpl-ink); }
+.tpl-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 16px 20px;
+  margin-block: 24px;
+}
+.tpl-group h4, .tpl-group .tpl-wide { grid-column: 1 / -1; }
+.tpl-group h4 {
+  margin: 0;
+  border-left: 3px solid var(--tpl-gold);
+  padding-left: 10px;
+  color: var(--tpl-ink);
+  font-size: 16px;
+  line-height: 1.2;
+}
+.tpl-group label {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+  font-weight: 500;
+}
+.tpl-group b { color: #aa412f; }
+.tpl-result { padding-top: 20px; border-top: 1px solid var(--tpl-line); margin-top: 20px; }
+.tpl-paper {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 14px auto;
+  padding: clamp(18px, 4vw, 52px);
+  border: 1px solid var(--tpl-line);
+  box-shadow: 0 4px 12px #162e4f0a;
+  font: 16px/1.95 "Songti SC", SimSun, serif;
+  color: #181e25;
+}
+.tpl-paper::first-line { font-size: 20px; font-weight: 600; }
+.tpl-confirm { display: flex; align-items: flex-start; gap: 9px; cursor: pointer; line-height: 1.65; }
+.tpl-confirm input { flex: none; margin: 3px 0 0; width: 17px; height: 17px; accent-color: var(--tpl-ink); }
+@media (max-width: 760px) {
+  .tpl-form, .tpl-history-preview { margin-top: 16px; padding: 15px 12px; }
+  .tpl-actions button { padding-inline: 12px; }
+  .tpl-tips { padding: 10px 12px; }
+  .tpl-filters { gap: 8px; }
+  .tpl-filters :is(input, select), .tpl-group :is(input, textarea) { padding: 10px; }
+  .app.user-shell.visual-preview.legal-preview .tool-panel-shell:has(.lead-panel) .templates-panel
+    :is(.tpl-filters, .tpl-group) :is(input:not([type=checkbox]), textarea, select) { font-size: 16px; }
+  .tpl-filters input::placeholder { font-size: 13px; }
+  .tpl-paper { padding: 15px 12px; font-size: 15px; }
+  .tpl-group { gap: 14px; }
+}

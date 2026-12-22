@@ -3,22 +3,9 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
-import pytest
 from fastapi.testclient import TestClient
 
-from app.core.auth import get_current_user
 from app.main import app
-
-
-@pytest.fixture()
-def client() -> TestClient:
-    def _fake_user() -> dict:
-        return {"id": 1, "username": "tester", "role": "user"}
-
-    app.dependency_overrides[get_current_user] = _fake_user
-    with TestClient(app) as c:
-        yield c
-    app.dependency_overrides.clear()
 
 
 def test_laws_search_requires_auth() -> None:
@@ -29,7 +16,7 @@ def test_laws_search_requires_auth() -> None:
     assert resp.status_code == 401
 
 
-def test_laws_search_hybrid_mocked(client: TestClient) -> None:
+def test_laws_search_hybrid_mocked(tool_client: TestClient) -> None:
     fake = [
         {
             "id": "doc1#0",
@@ -50,11 +37,7 @@ def test_laws_search_hybrid_mocked(client: TestClient) -> None:
         }
     ]
     with patch("app.api.search_api.hybrid_search", return_value=fake) as mocked:
-        with patch("app.api.search_api.get_store") as gs:
-            store = gs.return_value
-            store.load.return_value = None
-            store.stats.return_value = {"chunk_count": 10}
-            resp = client.get("/api/laws/search", params={"q": "拖欠工资", "top_k": 5})
+        resp = tool_client.get("/api/laws/search", params={"q": "拖欠工资", "top_k": 5})
     assert resp.status_code == 200, resp.text
     body = resp.json()
     assert body["backend"] == "hybrid"
@@ -65,7 +48,7 @@ def test_laws_search_hybrid_mocked(client: TestClient) -> None:
     assert mocked.call_args.kwargs.get("top_k") == 5
 
 
-def test_laws_search_empty_query(client: TestClient) -> None:
-    resp = client.get("/api/laws/search", params={"q": "   "})
+def test_laws_search_empty_query(tool_client: TestClient) -> None:
+    resp = tool_client.get("/api/laws/search", params={"q": "   "})
     # Query 校验或业务层 400
     assert resp.status_code in (400, 422)

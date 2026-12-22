@@ -12,6 +12,8 @@ from app.repositories import database as db
 from app.repositories import lawyers as lawyer_repo
 from app.repositories import users as user_repo
 
+pytestmark = pytest.mark.mysql
+
 
 @pytest.fixture()
 def client() -> TestClient:
@@ -26,10 +28,7 @@ def _as(user: dict) -> None:
 
 
 def test_admin_skips_lawyer_cert() -> None:
-    try:
-        db.init_db()
-    except Exception:
-        pytest.skip("MySQL 不可用")
+    db.init_db()
     name = f"adm_{uuid.uuid4().hex[:8]}"
     u = user_repo.create_user(name, "pass1234")
     assert u
@@ -40,10 +39,7 @@ def test_admin_skips_lawyer_cert() -> None:
 
 
 def test_tys_grant_and_revoke_admin(client: TestClient) -> None:
-    try:
-        db.init_db()
-    except Exception:
-        pytest.skip("MySQL 不可用")
+    db.init_db()
 
     sole = user_repo.get_user_by_username("tys")
     if not sole:

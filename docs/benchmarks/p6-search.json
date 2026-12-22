@@ -1,0 +1,62 @@
+{
+  "solo": {
+    "chunks": 26371,
+    "templates": 52,
+    "dimension": 512,
+    "mean_chars": 224,
+    "commit_sec": 0.876,
+    "first_search_sec": 1.577,
+    "runs": [
+      {
+        "workers": 1,
+        "queries": 70,
+        "p50_ms": 7.13,
+        "p95_ms": 8.15,
+        "qps": 140.41,
+        "peak_process_mib": 1142.8,
+        "results_sha256": "96e980b2af755270a8bc6c01aea8c88cb461464ae3c55dea232b71e4fdb66225",
+        "vector_queries": 70
+      },
+      {
+        "workers": 4,
+        "queries": 70,
+        "p50_ms": 12.45,
+        "p95_ms": 15.15,
+        "qps": 311.36,
+        "peak_process_mib": 1142.8,
+        "results_sha256": "96e980b2af755270a8bc6c01aea8c88cb461464ae3c55dea232b71e4fdb66225",
+        "vector_queries": 70
+      }
+    ]
+  },
+  "concurrent": {
+    "chunks": 26371,
+    "templates": 52,
+    "dimension": 512,
+    "mean_chars": 224,
+    "commit_sec": 0.991,
+    "first_search_sec": 1.834,
+    "runs": [
+      {
+        "workers": 1,
+        "queries": 70,
+        "p50_ms": 7.79,
+        "p95_ms": 12.96,
+        "qps": 120.65,
+        "peak_process_mib": 1145.8,
+        "results_sha256": "96e980b2af755270a8bc6c01aea8c88cb461464ae3c55dea232b71e4fdb66225",
+        "vector_queries": 70
+      },
+      {
+        "workers": 4,
+        "queries": 70,
+        "p50_ms": 15.38,
+        "p95_ms": 53.09,
+        "qps": 150.48,
+        "peak_process_mib": 1145.8,
+        "results_sha256": "96e980b2af755270a8bc6c01aea8c88cb461464ae3c55dea232b71e4fdb66225",
+        "vector_queries": 70
+      }
+    ]
+  }
+}

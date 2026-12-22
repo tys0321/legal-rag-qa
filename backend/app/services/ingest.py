@@ -11,8 +11,9 @@ from pathlib import Path
 
 from app.repositories.vector_store import get_store
 from app.services.chunker import chunk_document, parse_document
-from app.services.effective import detect_status
+from app.services.effective import status_for_index
 from app.services.embeddings import embed_texts
+from app.services.legal_topics import search_text
 
 logger = logging.getLogger("ingest")
 
@@ -31,13 +32,29 @@ def iter_documents(kb_root: Path, limit: int | None = None, category: str | None
     return files
 
 
+def _prepare(doc, chunks: list):
+    status = status_for_index(doc.title, "\n".join(doc.paragraphs[:6]), "\n".join(doc.paragraphs))
+    metadata = {
+        "effective_status": status.status,
+        "effective_detail": status.detail,
+        "effective_evidence": status.evidence[:2],
+    }
+    vectors = embed_texts([search_text(c.title, c.article, c.text) for c in chunks])
+    if len(vectors) != len(chunks):
+        raise ValueError("待入库分块与向量数量不一致")
+    return chunks, vectors, metadata
+
+
 def ingest_documents(
     kb_root: Path,
     limit: int | None = None,
     category: str | None = None,
     progress_cb=None,
+    *, batch_chunks: int = 1024,
 ) -> dict:
     """入库主函数。返回统计信息。"""
+    if batch_chunks < 1:
+        raise ValueError("batch_chunks 必须为正数")
     store = get_store()
     store.load()
 
@@ -56,42 +73,55 @@ def ingest_documents(
         "errors": [],
     }
 
-    def add_doc(path: Path, doc, chunks: list) -> None:
-        """单个文档：检测效力状态 → 向量化 → 入库。"""
-        if not chunks:
-            return
-        # 效力状态检测：基于标题 + 前几段正文
-        head = "\n".join(doc.paragraphs[:6])
-        body = "\n".join(doc.paragraphs)
-        status = detect_status(doc.title, head, body)
-        doc_meta = {
-            "effective_status": status.status,
-            "effective_detail": status.detail,
-            "effective_evidence": status.evidence[:2],
-        }
-        stats["status_counts"][status.status] = stats["status_counts"].get(status.status, 0) + 1
-        stats["ocr_pages"] += doc.meta.get("ocr_pages", 0)
+    batch = []
+    pending_chunks = 0
 
-        vectors = embed_texts([c.text for c in chunks])
-        added = store.add_chunks(chunks, vectors=vectors, doc_meta=doc_meta)
-        stats["chunks_added"] += added
-        stats["chunks_skipped"] += len(chunks) - added
+    def fail(path, exc):
+        stats["parsed_fail"] += 1
+        stats["errors"].append({"file": str(path), "error": str(exc)})
+        logger.warning("入库失败 %s: %s", path, exc)
+
+    def flush():
+        nonlocal pending_chunks
+        if not batch:
+            return
+        try:
+            added = store.add_documents([prepared for _, _, prepared in batch])
+        except Exception as exc:
+            for path, _, _ in batch:
+                fail(path, exc)
+        else:
+            stats["parsed_ok"] += len(batch)
+            stats["chunks_added"] += added
+            stats["chunks_skipped"] += pending_chunks - added
+            for _, pages, (_, _, metadata) in batch:
+                key = metadata["effective_status"]
+                stats["status_counts"][key] = stats["status_counts"].get(key, 0) + 1
+                stats["ocr_pages"] += pages
+        batch.clear()
+        pending_chunks = 0
 
     for done, path in enumerate(files, start=1):
         try:
             doc = parse_document(path, kb_root)
             chunks = chunk_document(doc)
-            stats["parsed_ok"] += 1
-            add_doc(path, doc, chunks)
-        except Exception as exc:  # noqa: BLE001
-            stats["parsed_fail"] += 1
-            stats["errors"].append({"file": str(path), "error": str(exc)})
-            logger.warning("解析失败 %s: %s", path, exc)
-        if progress_cb and done % 10 == 0:
+            if chunks:
+                if pending_chunks + len(chunks) > batch_chunks:
+                    flush()
+                batch.append((path, doc.meta.get("ocr_pages", 0), _prepare(doc, chunks)))
+                pending_chunks += len(chunks)
+                if pending_chunks >= batch_chunks:
+                    flush()
+            else:
+                stats["parsed_ok"] += 1
+        except Exception as exc:
+            fail(path, exc)
+        if progress_cb and done % 10 == 0 and done < total:
             progress_cb(done, total)
 
+    flush()
     if progress_cb:
-        progress_cb(done, total)
+        progress_cb(total, total)
 
     logger.info("入库完成：ok=%d fail=%d chunks=%d ocr_pages=%d",
                 stats["parsed_ok"], stats["parsed_fail"], stats["chunks_added"], stats["ocr_pages"])
@@ -105,22 +135,14 @@ def ingest_single_file(path: Path, kb_root: Path, category: str = "上传文档"
     try:
         doc = parse_document(path, kb_root)
         chunks = chunk_document(doc)
-        head = "\n".join(doc.paragraphs[:6])
-        body = "\n".join(doc.paragraphs)
-        status = detect_status(doc.title, head, body)
-        doc_meta = {
-            "effective_status": status.status,
-            "effective_detail": status.detail,
-            "effective_evidence": status.evidence[:2],
-        }
-        vectors = embed_texts([c.text for c in chunks])
-        added = store.add_chunks(chunks, vectors=vectors, doc_meta=doc_meta)
+        prepared = _prepare(doc, chunks)
+        added = store.add_documents([prepared])
         return {
             "doc_id": doc.doc_id,
             "title": doc.title,
             "category": doc.category,
             "chunks_added": added,
-            "status": status.status,
+            "status": prepared[2]["effective_status"],
             "ocr_pages": doc.meta.get("ocr_pages", 0),
         }
     except Exception as exc:  # noqa: BLE001

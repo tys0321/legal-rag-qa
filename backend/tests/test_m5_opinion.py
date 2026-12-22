@@ -3,24 +3,9 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 
-import pytest
 from fastapi.testclient import TestClient
 
-from app.core.auth import get_current_user
-from app.main import app
 from app.services.opinion import _parse_sections, generate_opinion
-
-
-@pytest.fixture()
-def client() -> TestClient:
-    app.dependency_overrides[get_current_user] = lambda: {
-        "id": 1,
-        "username": "tester",
-        "role": "user",
-    }
-    with TestClient(app) as c:
-        yield c
-    app.dependency_overrides.clear()
 
 
 def test_parse_sections() -> None:
@@ -73,7 +58,7 @@ def test_l1_blocked_without_llm() -> None:
     assert "拦截" in result.markdown or "不提供" in result.markdown
 
 
-def test_opinion_api_mocked(client: TestClient) -> None:
+def test_opinion_api_mocked(tool_client: TestClient) -> None:
     fake_md = """## 案情梳理
 公司拖欠工资两个月。
 
@@ -108,7 +93,7 @@ AI 草稿须律师审核。
         with patch("app.services.opinion.chat", return_value=fake_md):
             with patch("app.services.opinion.verify_answer") as ver:
                 ver.return_value = MagicMock(answer=fake_md, sources=hits)
-                resp = client.post(
+                resp = tool_client.post(
                     "/api/opinions/generate",
                     json={
                         "fact_summary": "公司拖欠工资两个月，已签劳动合同。",

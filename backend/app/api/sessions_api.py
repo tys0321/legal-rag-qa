@@ -16,6 +16,7 @@ from app.schemas.session import (
     SessionRenameResponse,
 )
 from app.services.chat_service import ChatService
+from app.services.effective import refresh_sources
 
 router = APIRouter(prefix="/api", tags=["sessions"])
 
@@ -43,7 +44,11 @@ def session_messages(session_id: str, user: dict = Depends(get_current_user)):
     sess = store.get(session_id, user["id"])
     if not sess:
         raise AppError("会话不存在", 404)
-    return {"sessions": [], "messages": store.messages(session_id, user["id"]), "title": sess["title"]}
+    messages = store.messages(session_id, user["id"])
+    for message in messages:
+        if message.get("role") == "assistant" and isinstance(message.get("metadata"), dict):
+            message["metadata"] = refresh_sources(message["metadata"])
+    return {"sessions": [], "messages": messages, "title": sess["title"]}
 
 
 @router.post("/sessions/{session_id}/rename", response_model=SessionRenameResponse)

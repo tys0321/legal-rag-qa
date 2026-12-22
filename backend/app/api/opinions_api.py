@@ -25,10 +25,10 @@ def create_opinion(req: OpinionRequest, user: dict = Depends(get_current_user)) 
             slot_answers=req.slot_answers,
             mode=req.mode,
         )
-    except RuntimeError as exc:
-        raise AppError(str(exc), 503) from exc
+    except AppError:
+        raise
     except Exception as exc:  # noqa: BLE001
-        raise AppError(f"意见书生成失败: {exc}", 500) from exc
+        raise AppError("本次未生成草稿，原表单仍可编辑。请稍后重试。", 503) from exc
 
     log_action(
         user["id"],
@@ -53,6 +53,7 @@ def create_opinion(req: OpinionRequest, user: dict = Depends(get_current_user)) 
                 match=s.get("match"),
                 effective_status=str(s.get("effective_status") or ""),
                 effective_detail=str(s.get("effective_detail") or ""),
+                effective_id=str(s.get("effective_id") or ""),
             )
         )
     out = OpinionOut(

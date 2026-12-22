@@ -3,12 +3,19 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api/client";
 import type { MatterArtifact, MatterDeadline, MatterItem } from "../api/types";
+import LawyerWorkspace, { type WorkspaceNavigation } from "./LawyerWorkspace";
 
 interface Props {
   roleMode: "lawyer" | "judge" | "prosecutor";
+  navigation?: WorkspaceNavigation | null;
 }
 
-export default function CaseWorkspacePanel({ roleMode }: Props) {
+export default function CaseWorkspacePanel({ roleMode, navigation }: Props) {
+  if (roleMode === "lawyer" && navigation) return <LawyerWorkspace navigation={navigation} />;
+  return <ProfessionalWorkspace roleMode={roleMode} />;
+}
+
+function ProfessionalWorkspace({ roleMode }: Props) {
   const [items, setItems] = useState<MatterItem[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [artifacts, setArtifacts] = useState<MatterArtifact[]>([]);

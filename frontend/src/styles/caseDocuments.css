@@ -1,0 +1,105 @@
+.case-destinations {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 20px;
+}
+.case-destinations button {
+  text-align: left;
+  border: 1px solid var(--line);
+  background: #f7faff;
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+  color: var(--primary);
+  font: inherit;
+}
+.case-destinations button:hover, .case-destinations button:focus-visible {
+  background: #eff6ff;
+  border-color: #8da9d4;
+}
+.case-destinations strong { display: block; font-size: 16px; }
+.case-destinations strong::after { content: "→"; float: right; }
+.case-destinations span { color: var(--muted); font-size: 13px; }
+.case-tools > div.case-heading { padding: 0; margin-top: 0; background: none; border: 0; }
+.case-heading strong { font-size: 15px; color: var(--primary); }
+.case-doc-form, .case-archive {
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 22px;
+  margin: 16px 0;
+  border-radius: 15px;
+  min-width: 0;
+}
+.case-doc-form { display: grid; gap: 14px; }
+.case-doc-form h2, .case-archive h2 { margin: 0; font-size: 21px; }
+.case-doc-form > p:not(.error), .case-archive > p { color: var(--muted); }
+.case-doc-form label { display: grid; gap: 6px; font-weight: 600; min-width: 0; }
+.case-doc-form input:not([type=checkbox]), .case-doc-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+  min-height: 0;
+  max-height: 55vh;
+}
+.case-doc-form textarea { min-height: 150px; line-height: 1.7; }
+.case-doc-form .case-file {
+  border-radius: 12px;
+  border: 1px dashed #a3bcd5;
+  padding: 18px;
+  background: #f7fbff;
+  color: var(--primary);
+  gap: 12px;
+}
+.case-file span { font-weight: 400; font-size: 13px; color: var(--muted); }
+.case-file input[type=file] { border: 0; padding: 0; }
+.case-file input::file-selector-button {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 0;
+  background: var(--primary);
+  color: #fff;
+  cursor: pointer;
+}
+.material-signals { color: var(--muted); font-size: 13px; line-height: 1.8; }
+.material-signals strong { margin-left: 10px; color: #a35200; }
+.case-archive > details { border-top: 1px solid var(--line); margin-top: 12px; }
+.case-archive summary { padding: 13px 0; color: var(--primary); font-weight: 600; cursor: pointer; }
+.case-archive time { display: inline-block; font-weight: 400; color: var(--muted); font-size: 13px; margin-left: 6px; }
+.case-archive details > button { color: #a62c36; margin-top: 14px; }
+.case-extract-text, .case-report p { white-space: pre-wrap; line-height: 1.8; }
+.case-extract-text { max-height: 46vh; overflow: auto; margin-top: 10px; }
+.case-report h4 { margin: 14px 0 5px; color: var(--primary-dark); font-size: 16px; }
+.case-report > p { color: var(--muted); font-size: 13px; }
+.case-report .linkish { font-weight: 600; padding-inline: 4px; }
+.case-report details { padding: 0 14px; background: #f6f9ff; margin-top: 6px; border-radius: 10px; }
+.case-report details p { padding-bottom: 12px; }
+.analysis-options { max-height: 28vh; overflow-y: auto; }
+.analysis-options label, .case-doc-form .analysis-consent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-weight: 400;
+  padding: 8px 0;
+}
+.case-doc-form input[type=checkbox] { flex: 0 0 auto; width: 17px; height: 17px; margin-top: 2px; accent-color: var(--primary); }
+.case-doc-form .analysis-consent { background: #fff8e8; border-radius: 9px; color: #754710; padding: 13px; }
+.publish-fields { min-width: 0; border: none; }
+.publish-fields textarea { min-height: 110px; max-height: 45vh; }
+.publish-fields input:not([type=checkbox]), .publish-fields textarea { width: 100%; min-width: 0; }
+.publish-fields input[type=checkbox] { flex: 0 0 auto; width: 16px; height: 16px; accent-color: var(--primary); }
+@media (max-width: 620px) {
+  .case-destinations { grid-template-columns: 1fr; gap: 8px; }
+  .case-destinations button { padding: 10px 14px; }
+}
+@media (max-width: 600px) {
+  .case-doc-form, .case-archive { padding: 14px; }
+  .case-doc-form .case-file { padding: 10px; }
+  .case-doc-form > *, .publish-fields > * { min-width: 0; }
+  .case-heading strong { width: 100%; }
+}

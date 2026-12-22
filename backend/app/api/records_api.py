@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends
 from app.core.auth import get_current_user
 from app.core.errors import AppError
 from app.services import user_records as records
+from app.services.effective import refresh_sources
 
 router = APIRouter(prefix="/api", tags=["records"])
 
@@ -34,6 +35,8 @@ def get_user_record(record_id: int, user: dict = Depends(get_current_user)) -> d
     row = records.get_record(int(user["id"]), record_id)
     if not row:
         raise AppError("记录不存在", 404)
+    if isinstance(row.get("payload"), dict):
+        return {**row, "payload": refresh_sources(row["payload"])}
     return row
 
 

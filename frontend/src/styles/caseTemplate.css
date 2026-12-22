@@ -1,0 +1,54 @@
+.user-matters .case-template fieldset {
+  min-width: 0;
+  padding: 0;
+  border: none;
+}
+.user-matters .case-template .template-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+}
+.case-template .template-grid label { min-width: 0; align-content: start; }
+.case-template .template-grid input, .case-template .template-grid textarea {
+  width: 100%; min-width: 0; font-size: 14px; font-family: inherit;
+}
+.case-template .template-grid .wide-field { grid-column: 1 / -1; }
+.case-template .wide-field textarea { max-height: 40vh; }
+.case-template label b { color: #ae4321; }
+.case-template label small {
+  margin-left: 8px; padding: 2px 6px; background: #e8f5f0; color: #176350; border-radius: 4px;
+}
+.case-template .case-document { margin-top: 14px; display: grid; gap: 12px; }
+.case-document > textarea {
+  min-width: 0;
+  width: 100%;
+  min-height: 230px;
+  max-height: 55vh;
+  resize: vertical;
+  line-height: 1.9;
+  font-size: 15px;
+  border-radius: 10px;
+}
+.case-template .template-preview-doc {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 24px;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+.case-template .draft-alert {
+  color: #784510; background: #fff5e0; border-radius: 8px; padding: 10px 14px;
+}
+.case-template .case-versions { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 18px; }
+.case-template .case-versions h3 { margin-bottom: 8px; }
+.case-template .case-version-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  padding: 12px 0; gap: 8px; border-bottom: 1px solid var(--line);
+}
+.case-template .case-version-row time { display: block; color: var(--muted); font-size: 13px; }
+.case-template .case-version-row .btn-ghost:last-child { color: #a62c36; }
+@media (max-width: 840px) {
+  .user-matters .case-template .template-grid { grid-template-columns: minmax(0, 1fr); }
+  .case-template .case-document { grid-template-columns: minmax(0, 1fr); }
+  .case-template .template-preview-doc { padding: 14px; }
+}

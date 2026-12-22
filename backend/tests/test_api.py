@@ -4,19 +4,16 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
+from app.core.auth import require_admin
 from app.main import app
-
-
-@pytest.fixture()
-def client() -> TestClient:
-    return TestClient(app)
 
 
 def test_index_served(client: TestClient) -> None:
     resp = client.get("/")
-    assert resp.status_code in (200, 404)  # 未构建前端时 404 也可接受
+    assert resp.status_code == 200
 
 
+@pytest.mark.mysql
 def test_chat_empty_message_rejected(client: TestClient) -> None:
     # 先注册获取 token
     import uuid
@@ -33,13 +30,13 @@ def test_chat_empty_message_rejected(client: TestClient) -> None:
     assert resp.status_code in (400, 422)
 
 
-def test_stats_endpoint_shape(client: TestClient) -> None:
+def test_stats_endpoint_shape(client: TestClient, monkeypatch) -> None:
+    assert client.get("/api/stats").status_code == 401
+    monkeypatch.setitem(app.dependency_overrides, require_admin,
+                        lambda: {"role": "admin", "username": "demo", "admin_perms": ["kb"]})
     resp = client.get("/api/stats")
-    if resp.status_code == 200:
-        data = resp.json()
-        assert "chunk_count" in data
-        assert "doc_count" in data
-        assert "docs" in data
+    assert resp.status_code == 200
+    assert {"chunk_count", "doc_count", "docs"} <= resp.json().keys()
 
 
 def test_openapi_schema(client: TestClient) -> None:

@@ -28,14 +28,17 @@ class Settings:
         self.mysql_password: str = os.getenv("MYSQL_PASSWORD", "legal_pass")
         self.mysql_database: str = os.getenv("MYSQL_DATABASE", "legal_rag")
 
-        # 向量检索（开发 FAISS/自研；Compose 可切 Qdrant）
-        self.vector_backend: str = os.getenv("VECTOR_BACKEND", "local")  # local | qdrant
+        # get_store() 目前只实现本地 NumPy 索引，兼容旧环境的配置诊断。
+        self.requested_vector_backend = os.getenv("VECTOR_BACKEND", "local").strip().lower()
+        self.vector_backend = "local"
         self.qdrant_url: str = os.getenv("QDRANT_URL", "http://127.0.0.1:6333")
         self.qdrant_collection: str = os.getenv("QDRANT_COLLECTION", "legal_chunks")
 
         # 知识库
         self.kb_source_dir: Path = Path(os.getenv("KB_SOURCE_DIR", PROJECT_ROOT / "data" / "kb"))
         self.vector_store_dir: Path = Path(os.getenv("VECTOR_STORE_DIR", PROJECT_ROOT / "data" / "vectorstore"))
+        library = os.getenv("LAW_LIBRARY_DB", "").strip()
+        self.library_db = Path(library) if library else None
         self.upload_dir: Path = PROJECT_ROOT / "data" / "uploads"
 
         # OCR（Phase 2）

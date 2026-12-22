@@ -40,6 +40,31 @@ def _meta(row: dict) -> dict:
     return row
 
 
+def has_session_matter(user_id: int, session_id: str) -> bool:
+    """沿用 meta_json 存储来源，不依赖特定数据库的 JSON 操作符。"""
+    return _has_source(user_id, "user", "session_id", session_id)
+
+
+def has_lead_matter(user_id: int, lead_id: int) -> bool:
+    return _has_source(user_id, "lawyer", "lead_id", lead_id)
+
+
+def _has_source(user_id: int, mode: str, key: str, value: str | int) -> bool:
+    rows = db.query(
+        "SELECT meta_json FROM matters WHERE user_id = ? AND role_mode = ?",
+        (user_id, mode),
+    )
+    return any(_json_load(row.get("meta_json")).get(key) == value for row in rows)
+
+
+def matter_mode(user_id: int, matter_id: int) -> str | None:
+    """授权检查不加载案件正文、材料或来源会话。"""
+    row = db.query_one(
+        "SELECT role_mode FROM matters WHERE id = ? AND user_id = ?", (matter_id, user_id)
+    )
+    return row["role_mode"] if row else None
+
+
 def create_matter(
     user_id: int,
     *,
@@ -159,6 +184,23 @@ def list_artifacts(user_id: int, matter_id: int) -> list[dict]:
     return out
 
 
+def guidance_artifacts(user_id: int, matter_id: int, *, follow_up: bool = False) -> list[dict]:
+    """按版本倒序读取本案系统分析，助手搭配摘录，追问搭配历史回答。"""
+    rows = db.query(
+        """
+        SELECT a.id, a.kind, a.payload_json
+        FROM matter_artifacts a
+        JOIN matters m ON m.id = a.matter_id
+        WHERE m.user_id = ? AND m.id = ? AND m.role_mode = 'user'
+          AND a.ref_record_id IS NULL
+          AND (a.kind = ? OR (a.kind = 'opinion' AND a.title = '案件初步分析'))
+        ORDER BY a.id DESC
+        """,
+        (user_id, matter_id, "followup" if follow_up else "evidence"),
+    )
+    return [{"id": r["id"], "kind": r["kind"], "payload": _json_load(r["payload_json"])} for r in rows]
+
+
 def add_artifact(
     user_id: int,
     matter_id: int,
@@ -168,8 +210,24 @@ def add_artifact(
     ref_record_id: int | None = None,
     payload: dict | None = None,
 ) -> dict | None:
-    if not get_matter(user_id, matter_id):
+    mode = matter_mode(user_id, matter_id)
+    if mode is None:
         return None
+    if kind == "followup":
+        # 补充问答与普通附件分开写入，再次检查归属和案件状态。
+        if mode != "user" or ref_record_id is not None:
+            return None
+        cur = db.execute(
+            """
+            INSERT INTO matter_artifacts (matter_id, kind, title, payload_json)
+            SELECT id, 'followup', ?, ? FROM matters
+            WHERE id = ? AND user_id = ? AND role_mode = 'user' AND status = 'open'
+            """,
+            (title[:200], json.dumps(payload or {}, ensure_ascii=False), matter_id, user_id),
+        )
+        if cur.rowcount != 1:
+            return None
+        return _created_artifact(matter_id, int(cur.lastrowid))
     kind = (kind or "note")[:32]
     if kind not in ARTIFACT_KINDS:
         kind = "note"
@@ -186,13 +244,17 @@ def add_artifact(
             json.dumps(payload or {}, ensure_ascii=False),
         ),
     )
+    return _created_artifact(matter_id, int(cur.lastrowid))
+
+
+def _created_artifact(matter_id: int, artifact_id: int) -> dict | None:
     db.execute(
         "UPDATE matters SET updated_at = CURRENT_TIMESTAMP WHERE id = ?",
         (matter_id,),
     )
     row = db.query_one(
         "SELECT id, matter_id, kind, title, ref_record_id, payload_json, created_at FROM matter_artifacts WHERE id = ?",
-        (int(cur.lastrowid),),
+        (artifact_id,),
     )
     if not row:
         return None

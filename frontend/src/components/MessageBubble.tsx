@@ -3,9 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
 import type { ChatMessage, RelatedCase, Source } from "../api/types";
+import { SourceDetail, SourceStatus } from "./SourceCard";
+import { ConsultIcon } from "./ConsultArt";
+import ConsultationResult from "./ConsultationResult";
+import type { RecordCheck } from "../utils/paymentRecord";
+import { answerSections } from "../utils/answerSections";
 
 interface BubbleProps {
+  onRetry?: () => void;
   message: ChatMessage;
+  recordCheck?: RecordCheck;
+  onReply?: (answer: string) => void;
+  onContinue?: () => void;
+  suppressRiskBanner?: boolean;
   onPublishLead?: (scene?: string) => void;
   onFeedback?: (messageId: number, rating: "useful" | "useless") => void;
 }
@@ -13,6 +23,7 @@ interface BubbleProps {
 function escHtml(s: string): string {
   return s
     .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
@@ -27,7 +38,7 @@ function inlineMarkup(s: string): string {
   };
   // 《法名》第X条 成组可点（高亮保留）
   t = t.replace(
-    /《([^《》]{1,40}?)》(第[一二三四五六七八九十百千万0-9]+条)/g,
+    /《([^《》]{1,80}?)》\s*(第\s*[零〇一二三四五六七八九十百千万0-9]+\s*条(?:\s*之\s*[零〇一二三四五六七八九十百千0-9]+)?)/g,
     (_m, law: string, art: string) =>
       hold(
         `<button type="button" class="hl-law cite-jump" data-cite-law="${law}" data-cite-article="${art}">《${law}》${art}</button>`,
@@ -39,7 +50,7 @@ function inlineMarkup(s: string): string {
       hold(`<button type="button" class="hl-law cite-jump" data-cite-law="${law}">《${law}》</button>`),
   );
   t = t.replace(
-    /(第[一二三四五六七八九十百千万0-9]+[条款款章项])/g,
+    /(第\s*[零〇一二三四五六七八九十百千万0-9]+\s*条(?:\s*之\s*[零〇一二三四五六七八九十百千0-9]+)?)/g,
     (_m, art: string) =>
       hold(`<button type="button" class="hl-article cite-jump" data-cite-article="${art}">${art}</button>`),
   );
@@ -120,111 +131,80 @@ function renderBlock(text: string): string {
   return out.join("");
 }
 
-function matchSourceIndex(
-  sources: Source[],
-  law?: string | null,
-  article?: string | null,
-): number {
-  if (!sources.length) return -1;
-  const norm = (s: string) => s.replace(/\s+/g, "");
-  if (article) {
-    const a = norm(article);
-    const byArt = sources.findIndex(
-      (s) => s.article && (norm(s.article) === a || norm(s.article).includes(a) || a.includes(norm(s.article))),
-    );
-    if (byArt >= 0) return byArt;
-  }
-  if (law) {
-    const l = norm(law);
-    const byTitle = sources.findIndex((s) => {
-      const t = norm(s.title || "");
-      return t.includes(l) || l.includes(t) || t.includes(`《${l}》`);
-    });
-    if (byTitle >= 0) return byTitle;
-    const byText = sources.findIndex((s) => norm(s.text || "").includes(l));
-    if (byText >= 0) return byText;
-  }
-  return 0;
+function articleKey(value: string): string {
+  return value.replace(/\s/g, "").replace(/[零〇一二三四五六七八九十百千]+/g, (num) => {
+    const units: Record<string, number> = { 十: 10, 百: 100, 千: 1000 };
+    let total = 0;
+    let digit = 0;
+    for (const c of num.replace(/〇/g, "零")) {
+      if (units[c]) {
+        total += (digit || 1) * units[c];
+        digit = 0;
+      } else {
+        digit = "零一二三四五六七八九".indexOf(c);
+      }
+    }
+    return String(total + digit);
+  });
 }
 
-export default function MessageBubble({ message, onPublishLead, onFeedback }: BubbleProps) {
+function matchSourceIndex(sources: Source[], law?: string | null, article?: string | null): number {
+  if (!law && !article) return -1;
+  const titleKey = (name: string) => name.replace(/[\s《》]/g, "")
+    .replace(/^中华人民共和国/, "").replace(/[（(]\d{4}[^()（）]*[）)]$/, "");
+  const matches = sources.map((s, index) => ({ s, index })).filter(({ s }) => {
+    if (law && titleKey(s.title) !== titleKey(law)) return false;
+    if (!article) return true;
+    const location = (s.article || s.text)?.match(/^\s*第\s*[零〇一二三四五六七八九十百千0-9]+\s*条(?:\s*之\s*[零〇一二三四五六七八九十百千0-9]+)?/)?.[0];
+    return !!location && articleKey(location) === articleKey(article);
+  });
+  // 重复条号或同一法律的多个版本需要用户自行确认。
+  return matches.length === 1 ? matches[0].index : -1;
+}
+
+export default function MessageBubble({
+  message, onPublishLead, onFeedback, onContinue, suppressRiskBanner, recordCheck, onReply, onRetry,
+}: BubbleProps) {
   const [expanded, setExpanded] = useState(false);
   const [focusIdx, setFocusIdx] = useState<number | null>(null);
   const [fbBusy, setFbBusy] = useState(false);
   const [localFb, setLocalFb] = useState<"useful" | "useless" | null>(message.feedback ?? null);
-  const [lookup, setLookup] = useState<{ title: string; article: string; text: string } | null>(null);
-  const [lookupBusy, setLookupBusy] = useState(false);
-  const bodyRef = useRef<HTMLDivElement>(null);
   const sourcesRef = useRef<HTMLDivElement>(null);
 
   const sources = message.sources ?? [];
+  const sections = answerSections(message);
+  const showingSources = !!sections || expanded;
 
-  useEffect(() => {
-    if (!expanded || focusIdx == null) return;
-    const el = sourcesRef.current?.querySelector(`[data-src-idx="${focusIdx}"]`) as HTMLDetailsElement | null;
+  const focusSource = (index: number) => {
+    const el = sourcesRef.current?.querySelector<HTMLDetailsElement>(`[data-src-idx="${index}"]`);
     if (el) {
       el.open = true;
+      el.querySelector("summary")?.focus({ preventScroll: true });
       el.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
-  }, [expanded, focusIdx]);
+  };
+  useEffect(() => {
+    if (showingSources && focusIdx != null) focusSource(focusIdx);
+  }, [showingSources, focusIdx]);
 
   const openSourceIdx = (idx: number) => {
+    if (showingSources && focusIdx === idx) focusSource(idx);
     setFocusIdx(idx);
     setExpanded(true);
-    setLookup(null);
   };
 
-  const jumpToCite = async (law?: string | null, article?: string | null, citeIdx?: string | null) => {
-    if (citeIdx) {
-      const n = Number(citeIdx);
-      if (Number.isFinite(n) && n >= 1 && n <= sources.length) {
-        openSourceIdx(n - 1);
-        return;
-      }
-    }
-    if (sources.length) {
-      const idx = matchSourceIndex(sources, law, article);
-      if (idx >= 0) {
-        openSourceIdx(idx);
-        return;
-      }
-    }
-    // 本次回答未挂来源时，按法名/条号去知识库检索并弹出原文
-    const q = [law, article].filter(Boolean).join(" ").trim();
-    if (!q) {
-      window.dispatchEvent(
-        new CustomEvent("app:toast", {
-          detail: { message: "未找到可跳转的法条原文", type: "warn" },
-        }),
-      );
+  const jumpToCite = (law?: string | null, article?: string | null, citeIdx?: string | null) => {
+    const index = citeIdx ? Number(citeIdx) - 1 : matchSourceIndex(sources, law, article);
+    if (Number.isInteger(index) && index >= 0 && index < sources.length) {
+      openSourceIdx(index);
       return;
     }
-    setLookupBusy(true);
-    try {
-      const res = await api.searchLaws(q, 5);
-      const hit = res.items?.[0];
-      if (!hit) {
-        window.dispatchEvent(
-          new CustomEvent("app:toast", {
-            detail: { message: "知识库中未检索到该法条", type: "warn" },
-          }),
-        );
-        return;
-      }
-      setLookup({
-        title: hit.title || law || "法规",
-        article: hit.article || article || "",
-        text: hit.text || "",
-      });
-    } catch (err) {
-      window.dispatchEvent(
-        new CustomEvent("app:toast", {
-          detail: { message: err instanceof Error ? err.message : "检索失败", type: "error" },
-        }),
-      );
-    } finally {
-      setLookupBusy(false);
-    }
+    setFocusIdx(null);
+    setExpanded(sources.length > 0);
+    const message = sources.length
+      ? "无法唯一定位此处引用，请核对下方来源。"
+      : "未保留此处的原始来源，可前往法规检索单独查询。";
+    window.dispatchEvent(new CustomEvent("app:toast", { detail: { message, type: "warn" } }));
   };
 
   const onBodyClick = (e: React.MouseEvent) => {
@@ -264,7 +244,7 @@ export default function MessageBubble({ message, onPublishLead, onFeedback }: Bu
   if (message.role === "user") {
     return (
       <div className="msg user">
-        <div className="avatar">👤</div>
+        <div className="avatar"><ConsultIcon name="person" /></div>
         <div className="bubble">{message.content}</div>
       </div>
     );
@@ -272,41 +252,48 @@ export default function MessageBubble({ message, onPublishLead, onFeedback }: Bu
 
   const modeLabel =
     message.mode === "fast"
-      ? "⚡ 常识回答"
+      ? "常识回答"
       : message.mode === "slot"
-        ? "🧩 补充案情"
+        ? "补充案情"
         : message.mode === "risk_block"
-          ? "⛔ 风险拦截"
-          : "📚 知识库回答";
+          ? "风险提示"
+          : sources.length ? "附引用来源" : "未附引用来源";
 
+  const citations = sources.length ? (
+    <div ref={sourcesRef}>
+      <SourceList sources={sources} focusIdx={focusIdx} />
+    </div>
+  ) : null;
+  const renderText = (text: string) => (
+    <div onClick={onBodyClick} dangerouslySetInnerHTML={{ __html: renderBlock(text) }} />
+  );
   return (
-    <div className="msg ai">
-      <div className="avatar">⚖️</div>
+    <div className={sections ? "msg ai result-message" : "msg ai"}>
+      <div className="avatar"><ConsultIcon name="scales" /></div>
       <div className="bubble">
         {message.error ? (
-          <span className="err-text">{message.content}</span>
+          <div role="alert">
+            <span className="err-text">{message.content}</span>
+            {onRetry && <button type="button" className="btn-ghost" onClick={onRetry}>重试上次发送</button>}
+          </div>
         ) : (
           <>
-            <div
-              ref={bodyRef}
-              onClick={onBodyClick}
-              dangerouslySetInnerHTML={{ __html: renderBlock(message.content) }}
-            />
-            <p className="answer-disclaimer">
-              ⚠️ 以上内容由 AI 基于知识库生成，仅供参考，不构成正式法律意见。
-            </p>
-            {message.mode && (
+            {sections && message.riskBanner && !suppressRiskBanner && (
+              <div className="risk-banner danger inline" role="note">{message.riskBanner}</div>
+            )}
+            {sections ? (
+              <ConsultationResult sections={sections} scene={message.scene} citations={citations}
+                recordCheck={recordCheck} onReply={onReply}
+                renderText={renderText} onContinue={onContinue} />
+            ) : renderText(message.content)}
+            {message.mode !== "slot" && (
+              <p className="answer-disclaimer">
+                AI 生成内容仅供参考，不构成正式法律意见。
+              </p>
+            )}
+            {!sections && (message.mode || sources.length > 0) && (
               <div className="meta">
-                <span className={`badge ${message.mode}`}>{modeLabel}</span>
-                {message.confidence && (
-                  <span className={`badge conf-${message.confidence}`}>
-                    {message.confidence === "high"
-                      ? "置信度：高"
-                      : message.confidence === "low"
-                        ? "置信度：低"
-                        : "置信度：中"}
-                  </span>
-                )}
+                <span className={`badge ${message.mode ?? "slow"}`}>{modeLabel}</span>
                 {message.scene && <span className="badge scene">{message.scene}</span>}
                 {sources.length > 0 && (
                   <button className="src-btn" type="button" onClick={() => setExpanded((v) => !v)}>
@@ -315,41 +302,22 @@ export default function MessageBubble({ message, onPublishLead, onFeedback }: Bu
                 )}
               </div>
             )}
-            {message.forceLawyerCta && (
+            {message.forceLawyerCta && onPublishLead && (
               <div className="cta-row">
                 <button
                   type="button"
                   className="cta-lawyer"
                   onClick={() => onPublishLead?.(message.scene)}
                 >
-                  发布案源需求
+                  找律师
                 </button>
               </div>
             )}
-            {lookupBusy && <p className="muted cite-lookup-hint">正在定位法条原文…</p>}
-            {lookup && (
-              <div className="cite-lookup-panel">
-                <div className="cite-lookup-head">
-                  <strong>
-                    《{lookup.title}》
-                    {lookup.article ? ` ${lookup.article}` : ""}
-                  </strong>
-                  <button type="button" className="btn-ghost btn-sm" onClick={() => setLookup(null)}>
-                    关闭
-                  </button>
-                </div>
-                <p className="cite-lookup-body">{lookup.text}</p>
-              </div>
-            )}
-            {expanded && sources.length > 0 && (
-              <div ref={sourcesRef}>
-                <SourceList sources={sources} focusIdx={focusIdx} />
-              </div>
-            )}
+            {!sections && expanded && citations}
             {message.relatedCases && message.relatedCases.length > 0 && (
               <RelatedCases cases={message.relatedCases} />
             )}
-            {message.messageId && !message.error && (
+            {message.messageId && message.mode !== "slot" && !message.waitingForSlot && (
               <div className="fb-row">
                 <span className="fb-label">这条回答</span>
                 <button
@@ -377,17 +345,10 @@ export default function MessageBubble({ message, onPublishLead, onFeedback }: Bu
   );
 }
 
-function statusBadge(status?: string) {
-  if (!status || status === "现行有效") return null;
-  const cls =
-    status === "已废止" ? "st-repealed" : status === "已修订" ? "st-revised" : "st-partial";
-  return <span className={`src-tag ${cls}`}>{status}</span>;
-}
-
 function SourceList({ sources, focusIdx }: { sources: Source[]; focusIdx: number | null }) {
   return (
     <div className="inline-sources">
-      <div className="src-title">引用来源：</div>
+      <div className="src-title">引用来源</div>
       {sources.map((s, i) => (
         <details
           className={`src-item ${focusIdx === i ? "src-focus" : ""}`}
@@ -402,10 +363,10 @@ function SourceList({ sources, focusIdx }: { sources: Source[]; focusIdx: number
               {s.article ? `（${s.article}）` : ""}
             </span>
             {s.match === "article" && <span className="src-tag">条款匹配</span>}
-            {statusBadge(s.effective_status)}
+            <SourceStatus source={s} />
           </summary>
           <div className="src-body">
-            {s.effective_detail && <p className="src-eff">{s.effective_detail}</p>}
+            <SourceDetail source={s} />
             <p>{s.text}</p>
             <p className="src-meta">
               相关度 {s.score} · {s.category}
@@ -420,12 +381,11 @@ function SourceList({ sources, focusIdx }: { sources: Source[]; focusIdx: number
 
 function RelatedCases({ cases }: { cases: RelatedCase[] }) {
   return (
-    <div className="related-cases">
-      <div className="src-title">📎 相似案例推荐：</div>
+    <details className="related-cases">
+      <summary className="src-title">其他参考材料（{cases.length}）</summary>
       {cases.map((c) => (
         <details className="src-item" key={c.id}>
           <summary>
-            <span className="src-num">案</span>
             <span className="src-loc">{c.title}</span>
             <span className="src-tag">{c.category}</span>
           </summary>
@@ -435,6 +395,6 @@ function RelatedCases({ cases }: { cases: RelatedCase[] }) {
           </div>
         </details>
       ))}
-    </div>
+    </details>
   );
 }

@@ -1,0 +1,63 @@
+.case-row time { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.case-timeline {
+  padding: 24px;
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  margin: 14px 0;
+}
+.case-timeline h2 { margin: 0; }
+.case-timeline > p { margin: 12px 0; }
+.case-timeline > p:first-of-type { color: var(--muted); font-size: 13px; }
+.time-filters, .time-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.time-filters { border-bottom: 1px solid var(--line); margin: 14px 0 20px; }
+.time-filters button, .time-buttons button, .time-content summary {
+  background: transparent;
+  color: #206258;
+  cursor: pointer;
+  font: inherit;
+  border: none;
+  padding: 4px 0;
+  font-size: 13px;
+}
+.time-filters button { color: var(--muted); border-bottom: 2px solid transparent; padding: 9px 18px; font-size: 14px; }
+.time-filters [aria-pressed=true] { color: #06685e; border-color: currentColor; font-weight: bold; }
+.time-buttons button:hover, .time-content summary:hover { text-decoration: underline; }
+.time-buttons { gap: 16px; }
+.time-edit { display: grid; gap: 12px; background: #f2f8f7; padding: 18px; border-radius: 10px; margin-bottom: 22px; }
+.time-edit textarea, .time-edit input:not([type=checkbox]) {
+  display: block;
+  padding: 9px;
+  margin-top: 5px;
+  border: 1px solid #aec9c8;
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
+  background-color: white;
+  width: 100%;
+  min-width: 0;
+}
+.time-edit label { min-width: 0; }
+.time-edit input[type=checkbox] { margin-right: 8px; accent-color: #086256; }
+.case-timeline ol { list-style: none; margin: 12px 0; padding: 0; }
+.time-row { --dot: #305788; display: grid; grid-template-columns: 118px minmax(0,1fr); }
+.time-evidence { --dot: #14726c; }
+.time-task { --dot: #8e520d; }
+.time-day { font-weight: 600; color: #2b4968; font-variant-numeric: tabular-nums; padding-top: 3px; }
+.time-content { border-left: 2px solid #d9e6e8; padding: 0 0 20px 22px; position: relative; }
+.time-content::before {
+  content: ""; position: absolute; top: 7px; left: -6px; width: 10px; height: 10px;
+  background-color: var(--dot); border-radius: 50%; outline: 4px solid white;
+}
+.time-row:last-child .time-content { border-color: transparent; padding-bottom: 0; }
+.time-source { color: var(--dot); font-weight: bold; font-size: 13px; }
+.time-content p { margin-top: 5px; line-height: 1.75; white-space: pre-wrap; }
+.time-content details p { max-height: 32vh; overflow: auto; padding: 12px; background: #f3f6fa; border-radius: 8px; }
+@media (max-width: 600px) {
+  .case-timeline { padding: 14px; }
+  .case-timeline h2 { font-size: 20px; }
+  .time-row { grid-template-columns: minmax(0, 1fr); }
+  .time-day:not(:empty) { padding: 0 0 10px; }
+  .time-content { margin-left: 6px; padding-left: 16px; }
+  .time-filters button { padding-inline: 10px; }
+}

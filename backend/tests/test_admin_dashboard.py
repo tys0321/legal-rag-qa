@@ -1,6 +1,8 @@
 """管理后台数据看板与批量审核。"""
 from __future__ import annotations
 
+import pytest
+
 from app.services.admin_dashboard import _day_keys, _fill_series, build_dashboard
 
 
@@ -21,7 +23,8 @@ def test_fill_series_pads_zeros() -> None:
     ]
 
 
-def test_build_dashboard_shape() -> None:
+@pytest.mark.mysql
+def test_build_dashboard_shape(client) -> None:
     data = build_dashboard(days=7)
     assert "summary" in data
     assert len(data["daily_messages"]) == 7

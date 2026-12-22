@@ -13,25 +13,29 @@ import TemplatesPanel from "./TemplatesPanel";
 import CalculatorsPanel from "./CalculatorsPanel";
 import CaseWorkspacePanel from "./CaseWorkspacePanel";
 import { useState } from "react";
+import type { WorkspaceNavigation } from "./LawyerWorkspace";
+import "../styles/lawyerWorkspace.css";
 
 interface Props {
+  navigation: WorkspaceNavigation;
   profile: LawyerProfile | null;
   tab: string;
   chat: ChatController;
 }
 
-export default function LawyerPanel({ profile, tab, chat }: Props) {
+export default function LawyerPanel({ profile, navigation, tab, chat }: Props) {
   const [leadScope, setLeadScope] = useState<"plaza" | "firm">("plaza");
+  const pending = profile?.status === "pending" || profile?.access === "pending_readonly";
 
   return (
     <div className="lawyer-panel wide">
-      <h2>律师工作台</h2>
+      <h2>{tab === "matters" ? "案件工作台" : "律师工作台"}</h2>
       <p className="muted">
         {(profile?.specialties || []).join("、") || "未填擅长"}
         {profile?.region ? ` · ${profile.region}` : ""}
       </p>
 
-      {tab === "matters" && <CaseWorkspacePanel roleMode="lawyer" />}
+      {tab === "matters" && <CaseWorkspacePanel roleMode="lawyer" navigation={navigation} />}
       {tab === "leads" && (
         <div className="lead-panel">
           <div className="sub-tabs scene-filter">
@@ -50,7 +54,8 @@ export default function LawyerPanel({ profile, tab, chat }: Props) {
               所内
             </button>
           </div>
-          <LeadPlaza readonlyMode={false} scope={leadScope} />
+          <LeadPlaza key={leadScope} readonlyMode={pending} scope={leadScope}
+            lawyerId={profile?.user_id} onOpenMatter={navigation?.onOpen} />
         </div>
       )}
       {tab === "ask" && <ProAskPanel hint="检索法条、要件与期限，回答带来源。" chat={chat} />}

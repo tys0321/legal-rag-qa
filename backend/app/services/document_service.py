@@ -19,7 +19,12 @@ class DocumentService:
     """文档列表 / 统计 / 后台入库 / 上传 / 删除。"""
 
     def __init__(self, store: VectorStore | None = None) -> None:
-        self.store = store or get_store()
+        self._store = store
+
+    @property
+    def store(self) -> VectorStore:
+        # 恢复备份后 get_store 会返回新对象，长期存活的服务不能持有旧快照。
+        return self._store if self._store is not None else get_store()
 
     def list_documents(self) -> list[dict]:
         return self.store.doc_list()

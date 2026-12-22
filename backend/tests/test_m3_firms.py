@@ -6,13 +6,9 @@ import uuid
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import app
 from app.repositories import database as db
 
-
-@pytest.fixture()
-def client() -> TestClient:
-    return TestClient(app)
+pytestmark = pytest.mark.mysql
 
 
 def _register(client: TestClient, prefix: str = "f") -> tuple[str, int, str]:
@@ -31,14 +27,14 @@ def _approve_lawyer(client: TestClient, token: str, uid: int) -> None:
         headers=headers,
     )
     assert resp.status_code == 200, resp.text
-    db.execute("UPDATE users SET role = 'admin' WHERE id = ?", (uid,))
+    db.execute("UPDATE users SET role = 'admin', admin_perms = ? WHERE id = ?", ('["lawyers"]', uid))
     resp = client.post(
         f"/api/admin/lawyer/{uid}/review",
         json={"approve": True},
         headers=headers,
     )
     assert resp.status_code == 200, resp.text
-    db.execute("UPDATE users SET role = 'lawyer' WHERE id = ?", (uid,))
+    db.execute("UPDATE users SET role = 'lawyer', admin_perms = '[]' WHERE id = ?", (uid,))
 
 
 def test_create_firm_invite_and_firm_leads(client: TestClient) -> None:

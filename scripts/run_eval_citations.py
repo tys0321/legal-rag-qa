@@ -66,34 +66,41 @@ def _lexical_top(question: str, docs: list[dict], top_k: int) -> list[str]:
     return [t for _, t in scored[:top_k]]
 
 
-def _retrieval_top(question: str, top_k: int) -> list[str]:
-    sys.path.insert(0, str(ROOT / "backend"))
-    from app.repositories.vector_store import get_store
-
-    store = get_store()
-    if int(store.stats().get("chunk_count") or 0) <= 0:
-        raise SystemExit("向量库为空：请先入库，或用默认 --mode lexical")
-    return [str(h.get("title") or "") for h in store.search(question, top_k=top_k, min_score=0.0)]
-
-
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--set", default=str(ROOT / "configs" / "eval_set_7scenes.json"))
     parser.add_argument("--kb", default=str(ROOT / "data" / "kb" / "eval_core"))
     parser.add_argument("--mode", choices=["lexical", "retrieval"], default="lexical")
     parser.add_argument("--top-k", type=int, default=8)
+    parser.add_argument("--require-vector", action="store_true",
+                        help="要求每道题的前 K 个结果中至少有一条来自向量通道")
     parser.add_argument("--out", default=str(ROOT / "data" / "logs" / "eval_citation_report.json"))
     args = parser.parse_args()
+    if args.top_k < 1:
+        parser.error("--top-k must be positive")
+    if args.require_vector and args.mode != "retrieval":
+        parser.error("--require-vector requires --mode retrieval")
 
     data = json.loads(Path(args.set).read_text(encoding="utf-8"))
     items = data.get("items") or []
-    target = float(data.get("target_citation_hit_rate") or 0.9)
+    target = float(data.get("target_citation_hit_rate", 0.9))
+    if not items:
+        parser.error("评测集为空")
 
     docs: list[dict] = []
     if args.mode == "lexical":
         docs = _load_kb_docs(Path(args.kb))
         if not docs:
             raise SystemExit(f"知识库为空: {args.kb}")
+    else:
+        sys.path.insert(0, str(ROOT / "backend"))
+        from app.repositories.vector_store import get_store
+
+        store = get_store()
+        docs = store.doc_list()
+        if not docs:
+            raise SystemExit("向量库为空，请先入库或用 --mode lexical")
+    corpus_titles = " ".join(d["title"] for d in docs)
 
     results = []
     by_scene: dict[str, list[bool]] = defaultdict(list)
@@ -101,16 +108,19 @@ def main() -> int:
     for it in items:
         q = it["question"]
         expected = list(it.get("expected_laws") or [])
+        covered = _hit(corpus_titles, expected)
         if args.mode == "lexical":
             titles = _lexical_top(q, docs, args.top_k)
-            covered = _hit(" ".join(d["title"] for d in docs), expected)
-            ranked = _hit(" ".join(titles), expected)
-            ok = ranked  # 主指标：粗检索 top 是否含期望法
+            channel = "lexical_baseline"
+            matches = []
         else:
-            titles = _retrieval_top(q, args.top_k)
-            covered = True
-            ranked = _hit(" ".join(titles), expected)
-            ok = ranked
+            hits = store.search(q, top_k=args.top_k, min_score=0.0)
+            titles = [str(h.get("title") or "") for h in hits]
+            matches = [str(h.get("match") or "") for h in hits]
+            channel = "hybrid" if hits else "empty"
+            if "lexical" in matches:
+                channel = "lexical_fallback"
+        ok = _hit(" ".join(titles), expected)
 
         by_scene[it.get("scene") or "未分类"].append(ok)
         results.append(
@@ -121,7 +131,9 @@ def main() -> int:
                 "expected_laws": expected,
                 "hit": ok,
                 "kb_covered": covered,
-                "top_titles": titles[:5],
+                "top_titles": titles,
+                "channel": channel,
+                "matches": matches,
             }
         )
 
@@ -133,6 +145,7 @@ def main() -> int:
     scene_rates = {
         s: (sum(1 for x in xs if x) / len(xs) if xs else 0.0) for s, xs in by_scene.items()
     }
+    vector_queries = sum(any("vector" in m.split("+") for m in r["matches"]) for r in results)
     report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "mode": args.mode,
@@ -142,18 +155,23 @@ def main() -> int:
         "hit_rate": round(rate, 4),
         "kb_cover_rate": round(cover_rate, 4),
         "target": target,
-        "pass": rate >= target,
+        "require_vector": args.require_vector,
+        "pass": rate >= target and (not args.require_vector or vector_queries == total),
+        "fallback_count": sum(r["channel"] == "lexical_fallback" for r in results),
+        "vector_hit_queries": vector_queries,
         "scene_rates": {k: round(v, 4) for k, v in scene_rates.items()},
         "items": results,
-        "note": "主指标 hit_rate=粗检索 top 含期望法；kb_cover_rate=评测集法规是否收入 eval_core。",
+        "note": "hit_rate 为前 K 个标题命中任一期望词的题目占比。kb_cover_rate 按当前语料标题计算。未验证生成答案或法条适用性。",
     }
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(
-        f"mode={args.mode} total={total} hits={hits_n} "
+        f"mode={args.mode} k={args.top_k} total={total} hits={hits_n} "
         f"hit_rate={rate:.2%} cover={cover_rate:.2%} pass={report['pass']}"
     )
+    if args.mode == "retrieval":
+        print(f"fallback={report['fallback_count']} vector_hit_queries={report['vector_hit_queries']}")
     for s, v in sorted(scene_rates.items()):
         print(f"  {s}: {v:.2%}")
     print(f"report -> {out}")

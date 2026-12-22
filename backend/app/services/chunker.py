@@ -11,9 +11,10 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-ARTICLE_RE = re.compile(r"^\s*(第[一二三四五六七八九十百千0-9]+[条章节编])\s*(.*)$")
+_STRUCT_LABEL = r"第[零〇一二三四五六七八九十百千0-9]+(?:条(?:之[零〇一二三四五六七八九十百千0-9]+)?|[章节编])"
+ARTICLE_RE = re.compile(rf"^\s*({_STRUCT_LABEL})\s*(.*)$")
 LINE_BREAK_RE = re.compile(r"[ \t\u3000]+")
-STRUCT_RE = re.compile(r"^\s*(第[一二三四五六七八九十百千0-9]+[编章节条])\s*")
+STRUCT_RE = re.compile(rf"^\s*({_STRUCT_LABEL})\s*")
 
 # 立法套话 / 目录等对检索无用的行（入库时剔除，缩短块长、加快检索与生成）
 _BOILERPLATE_RES = [
@@ -242,7 +243,7 @@ def _split_articles(
                 cur_page = page
                 cur.append(para)
                 continue
-            if label.endswith("条"):
+            if "条" in label:
                 flush()
                 cur_article = label
                 cur_page = page

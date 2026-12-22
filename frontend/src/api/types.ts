@@ -13,6 +13,7 @@ export interface Source {
   match?: "article" | "vector";
   effective_status?: string;
   effective_detail?: string;
+  effective_id?: string;
 }
 
 /** 相似案例推荐 */
@@ -37,10 +38,20 @@ export interface SlotNeed {
   options?: SlotOption[];
 }
 
+/** 服务端已核对的分段，引用号从 1 开始，与 sources 的顺序一致。 */
+export interface AnswerSection {
+  kind: "guide" | "analysis" | "excerpt" | "materials" | "follow_up" | "notice" | "validity";
+  title?: string;
+  text: string;
+  source_refs: number[];
+  items?: string[];
+}
+
 /** 问答响应 */
 export interface ChatResponse {
   session_id: string;
   answer: string;
+  answer_sections?: AnswerSection[];
   mode: "fast" | "slow" | "slot" | "risk_block";
   sources: Source[];
   disclaimer: string;
@@ -115,15 +126,18 @@ export interface LeadItem {
   events?: LeadEvent[];
 }
 
-export interface LeadCreateBody {
+export interface LeadDraftBody {
   title: string;
   summary: string;
   scene: string;
   region: string;
+}
+
+export interface LeadCreateBody extends LeadDraftBody {
   contact: string;
   allow_push?: boolean;
   firm_visible?: boolean;
-  publish?: boolean;
+  publish: boolean;
 }
 
 export interface FirmMember {
@@ -156,6 +170,7 @@ export interface LawHit {
   rrf_score?: number | null;
   effective_status: string;
   effective_detail: string;
+  effective_id?: string;
   bian?: string;
   chapter?: string;
   section?: string;
@@ -241,6 +256,8 @@ export interface TemplateField {
   type: string;
   required: boolean;
   placeholder: string;
+  group?: string;
+  example?: string;
 }
 
 export interface TemplateDetail {
@@ -249,6 +266,9 @@ export interface TemplateDetail {
   category: string;
   description: string;
   fields: TemplateField[];
+  checklist?: string[];
+  references?: { label: string; url: string }[];
+  printable?: boolean;
   watermark: string;
   disclaimer: string;
 }
@@ -268,6 +288,7 @@ export interface TemplateFillResult {
   watermark: string;
   disclaimer: string;
   missing_required: string[];
+  print_text?: string;
 }
 
 /** 法律计算器（M5.3） */
@@ -376,11 +397,63 @@ export interface ContractReviewResult {
     text?: string;
     effective_status?: string;
     effective_detail?: string;
+    effective_id?: string;
   }>;
   watermark: string;
   disclaimer: string;
   record_id?: number | null;
 }
+
+export type CaseEntry = { label: string; done: boolean; due_date?: string | null };
+export type PersonalEvent = { day: string; label: string };
+
+export interface GuidanceItem {
+  kind: "todo" | "material" | "evidence";
+  priority: "overdue" | "today" | "upcoming" | "normal";
+  title: string;
+  detail: string;
+  due_date: string | null;
+  index: number | null;
+}
+
+export type FollowUpQuestion = {
+  key: string;
+  source: "report" | "material" | "case";
+  prompt: string;
+};
+
+export type CaseFollowUp = {
+  questions: FollowUpQuestion[];
+  report_id: number | null;
+  closed: boolean;
+};
+
+export interface CaseGuidance {
+  today: string;
+  closed: boolean;
+  pending_todos: number;
+  missing_materials: number;
+  evidence_count: number;
+  items: GuidanceItem[];
+  report_review: { artifact_id: number; gaps: string; actions: string; notice: string } | null;
+}
+
+export type UserMatterData = {
+  session_id: string;
+  summary: string;
+  claims: string;
+  monthly_wage: string;
+  materials: CaseEntry[];
+  todos: CaseEntry[];
+  events?: PersonalEvent[] | null;
+};
+
+export type UserMatterDraft = {
+  title: string;
+  cause: string;
+  role_mode: "user";
+  meta: UserMatterData;
+};
 
 export interface MatterItem {
   id: number;
@@ -406,6 +479,25 @@ export interface MatterArtifact {
   payload: Record<string, unknown>;
   created_at: string;
 }
+
+export interface MaterialPreview {
+  title: string;
+  text: string;
+  dates: string[];
+  amounts: string[];
+  ocr: boolean;
+  truncated: boolean;
+}
+
+export type CaseAnalysis = {
+  questions?: string[];
+  facts: string;
+  gaps: string;
+  analysis: string;
+  actions: string;
+  sources: Source[];
+  risk_level: string;
+};
 
 export interface MatterDeadline {
   id: number;
@@ -495,6 +587,8 @@ export interface UploadResponse {
 
 /** 前端消息模型 */
 export interface ChatMessage {
+  metadata?: Partial<ChatResponse> | null;
+  answerSections?: AnswerSection[];
   id: string;
   role: "user" | "assistant";
   content: string;
@@ -514,112 +608,7 @@ export interface ChatMessage {
   waitingForSlot?: boolean;
 }
 
-export interface FeedbackItem {
-  id: number;
-  message_id: number;
-  user_id: number;
-  username: string;
-  rating: string;
-  comment: string;
-  created_at: string;
-  message_preview: string;
-  question_preview?: string;
-  session_id: string;
-}
-
-/** 管理端抽检详情：完整问答 */
-export interface FeedbackDetail extends FeedbackItem {
-  question: string;
-  answer: string;
-}
-
-export interface FeedbackListResult {
-  total: number;
-  useful: number;
-  useless: number;
-  items: FeedbackItem[];
-}
-
-/** 管理后台 */
-export interface AdminPermItem {
-  key: string;
-  label: string;
-}
-
-export interface AdminAccess {
-  is_root: boolean;
-  permissions: string[];
-  catalog: AdminPermItem[];
-}
-
-export interface AdminUserItem {
-  id: number;
-  username: string;
-  role: string;
-  created_at: string;
-  session_count: number;
-  message_count: number;
-  permissions?: string[];
-  is_root?: boolean;
-}
-
-export interface AdminStats {
-  user_count: number;
-  session_count: number;
-  message_count: number;
-  doc_count: number;
-  chunk_count: number;
-}
-
-export interface DayCount {
-  date: string;
-  count: number;
-}
-
-export interface RoleCount {
-  role: string;
-  count: number;
-}
-
-export interface CategoryCount {
-  name: string;
-  docs: number;
-  chunks: number;
-}
-
-export interface DashboardSummary {
-  user_count: number;
-  session_count: number;
-  message_count: number;
-  doc_count: number;
-  chunk_count: number;
-  lawyer_pending: number;
-  lawyer_approved: number;
-  feedback_total: number;
-  feedback_useful: number;
-  feedback_useless: number;
-  useful_rate: number | null;
-  avg_messages_per_session: number;
-}
-
-export interface DashboardData {
-  summary: DashboardSummary;
-  roles: RoleCount[];
-  daily_messages: DayCount[];
-  daily_sessions: DayCount[];
-  daily_new_users: DayCount[];
-  kb_categories: CategoryCount[];
-}
-
-export interface SystemStatus {
-  chat_model: string;
-  embedding_model: string;
-  embedding_dim: number;
-  ocr_enabled: boolean;
-  effective_status_enabled: boolean;
-  vector_store: string;
-  kb_source: string;
-}
+export type * from "./admin.generated";
 
 /** 数据备份快照（业务数据，非 Git） */
 export interface SnapshotItem {

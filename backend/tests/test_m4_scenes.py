@@ -1,25 +1,10 @@
 """M4.3：52 场景分类占位目录。"""
 from __future__ import annotations
 
-import pytest
 from fastapi.testclient import TestClient
 
-from app.core.auth import get_current_user
-from app.main import app
 from app.services import scenes_catalog as catalog_svc
 from app.services.slots import detect_scene
-
-
-@pytest.fixture()
-def client() -> TestClient:
-    app.dependency_overrides[get_current_user] = lambda: {
-        "id": 1,
-        "username": "tester",
-        "role": "user",
-    }
-    with TestClient(app) as c:
-        yield c
-    app.dependency_overrides.clear()
 
 
 def test_catalog_has_52_and_7_mvp() -> None:
@@ -34,8 +19,8 @@ def test_catalog_has_52_and_7_mvp() -> None:
     assert len(ids) == len(set(ids))
 
 
-def test_scenes_api(client: TestClient) -> None:
-    resp = client.get("/api/scenes")
+def test_scenes_api(tool_client: TestClient) -> None:
+    resp = tool_client.get("/api/scenes")
     assert resp.status_code == 200, resp.text
     body = resp.json()
     assert body["total"] == 52
@@ -45,8 +30,8 @@ def test_scenes_api(client: TestClient) -> None:
     assert all(x["name"] for x in body["items"])
 
 
-def test_scenes_api_filter_active(client: TestClient) -> None:
-    resp = client.get("/api/scenes", params={"status": "active"})
+def test_scenes_api_filter_active(tool_client: TestClient) -> None:
+    resp = tool_client.get("/api/scenes", params={"status": "active"})
     assert resp.status_code == 200
     body = resp.json()
     assert body["total"] == 52

@@ -1,0 +1,108 @@
+.user-matters {
+  & .report-tools, & .report-compare {
+    color: var(--ink, #102844);
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--lift);
+    min-width: 0;
+  }
+  & .report-tools, & .report-info, & .report-buttons, & .report-filter, & .report-compare header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  & .report-tools {
+    margin-top: 16px;
+    padding: 15px 18px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    border-left: 3px solid var(--gold, #c99a57);
+  }
+  & .report-info { font-size: 15px; line-height: 1.65; }
+  & .report-info svg { color: #966421; }
+  & .report-info small { display: block; color: var(--muted); font-size: 13px; }
+  & .report-buttons button { min-height: 40px; padding: 9px 13px; }
+  & .case-archive > details, & .case-report :is(summary,h4) { overflow-wrap: anywhere; }
+  & .case-archive > details { scroll-margin-top: -10px; }
+  & .case-report { overflow-wrap: anywhere; }
+  & .report-nav {
+    display: grid;
+    grid-template-columns: repeat(5,minmax(0,1fr));
+    background: var(--primary-light);
+    border-radius: 8px;
+    margin-block: 14px;
+    padding: 3px;
+  }
+  & .report-nav button, & .case-report .report-return {
+    background: none;
+    border: 0;
+    border-radius: 6px;
+    color: var(--primary);
+    cursor: pointer;
+    min-height: 39px;
+    font-weight: 600;
+    padding: 0;
+    font-size: 13px;
+    margin: 0;
+  }
+  & .case-report .report-return { background: white; padding-inline: 12px; border: 1px solid var(--line); }
+  & .report-nav button:hover, & .report-nav button:focus-visible { background: white; }
+  & .case-report h4:focus { outline: 0; background: var(--primary-light); }
+  & .report-compare {
+    margin: auto;
+    padding: 0;
+    width: min(840px, 95vw);
+    max-width: none;
+    max-height: 92dvh;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.7;
+    overscroll-behavior: contain;
+  }
+  & .report-compare::backdrop { background: #091b32a8; }
+  & .report-compare[open] { display: flex; flex-direction: column; }
+  & .report-compare header, & .report-compare footer {
+    padding: 12px 20px;
+    flex: none;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+  }
+  & .report-compare h2 { margin: 0; font-family: inherit; font-size: 19px; }
+  & .report-compare footer { justify-content: flex-end; border: 0; border-top: 1px solid var(--line); }
+  & .report-scroll { padding: 14px 20px; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
+  & .report-scroll > p, & .report-scroll section > p { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+  & .report-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+  & .report-pair :is(select,strong) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+    padding: 8px;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    background: white;
+    font-size: 14px;
+    border-radius: 7px;
+  }
+  & .report-pair strong { background: var(--primary-light); }
+  & .report-filter { justify-content: space-between; padding-block: 12px; }
+  & .report-filter label { display: flex; align-items: center; gap: 5px; cursor: pointer; min-height: 34px; }
+  & .report-scroll section { border-top: 1px solid var(--line); padding-block: 12px; }
+  & .report-scroll h3 { color: var(--primary-dark); font-size: 16px; margin: 0 0 10px; }
+  & .report-scroll h3 small { margin-left: 10px; font-size: 12px; font-weight: 500; color: #82571b; }
+  & .report-scroll section div p { white-space: pre-wrap; margin: 0; background: #f5f6f8; padding: 12px; border-radius: 8px; }
+  & .report-scroll section p small { display: block; font-weight: 600; color: #506178; margin-bottom: 5px; }
+  & .report-scroll section .report-pair p:last-child { background: var(--primary-light); color: var(--primary-dark); }
+  @container case-workspace (max-width: 530px) {
+    & .report-tools { padding: 12px; }
+    & .report-buttons { width: 100%; }
+    & .report-buttons button { flex: 1; padding-inline: 4px; font-size: 13px; }
+  }
+  @media (max-width: 600px) {
+    & .report-pair { grid-template-columns: minmax(0,1fr); gap: 6px; }
+    & .report-compare :is(header,footer), & .report-scroll { padding: 10px 13px; }
+    & .report-nav button { font-size: 12px; }
+    & .report-pair label, & .report-pair > div { min-width: 0; }
+  }
+}

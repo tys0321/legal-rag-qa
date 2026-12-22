@@ -1,7 +1,7 @@
 """认证 API：注册 / 登录 / 登出 / 当前用户。"""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Header
 
 from app.core.auth import get_current_user
 from app.core.errors import AppError
@@ -45,7 +45,7 @@ def login(req: LoginRequest) -> AuthResponse:
 
 
 @router.post("/logout", response_model=dict)
-def logout(authorization: str | None = None):
+def logout(authorization: str | None = Header(default=None)):
     if authorization and authorization.lower().startswith("bearer "):
         user_repo.revoke_token(authorization.split(" ", 1)[1].strip())
     return {"ok": True}

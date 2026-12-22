@@ -1,0 +1,69 @@
+.followup-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 16px;
+  gap: 10px;
+  background: #eff8f7;
+  color: #48676b;
+  font-size: 13px;
+  border: 1px solid #d4e9e6;
+  border-radius: 12px;
+}
+.followup-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #135b55;
+}
+.followup-source {
+  padding: 2px 9px;
+  color: #155e55;
+  background: #d9eeeb;
+  border-radius: 8px;
+}
+.followup-card .followup-question {
+  font-size: 17px;
+  color: var(--primary-dark);
+  font-weight: 600;
+  white-space: pre-wrap;
+  max-height: 24vh;
+  overflow: auto;
+}
+.followup-card .followup-notice {
+  color: #146353;
+  font-weight: 600;
+}
+.case-doc-form .followup-card textarea {
+  min-height: 84px;
+  font-size: 14px;
+  color: var(--text);
+}
+.followup-history {
+  max-height: 40vh;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.followup-history > div {
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+}
+.followup-history > div + div { border-top: 1px solid var(--line); }
+.followup-history label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  white-space: pre-wrap;
+  font-weight: 400;
+  cursor: pointer;
+}
+.followup-history strong { display: block; color: var(--primary-dark); margin-bottom: 4px; }
+.followup-history .case-flex { padding-left: 27px; font-size: 12px; color: var(--muted); }
+.followup-history button { color: #a62c36; font-size: 13px; padding: 5px 9px; }
+.case-archive .followup-return { margin-top: 10px; }
+@media (max-width: 560px) {
+  .followup-card { padding: 12px; }
+  .followup-card .btn-row button { flex: 1 0 auto; min-height: 42px; padding: 8px; }
+  .followup-card .followup-question { font-size: 16px; }
+}

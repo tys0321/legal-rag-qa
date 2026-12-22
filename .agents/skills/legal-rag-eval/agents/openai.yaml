@@ -1,0 +1,4 @@
+interface:
+  display_name: "法律检索评测"
+  short_description: "核验本项目法规检索命中、词面回退和回答引用的测试证据"
+  default_prompt: "使用 $legal-rag-eval 评测本项目的法律检索，分开报告法名命中、降级情况和引用验证。"

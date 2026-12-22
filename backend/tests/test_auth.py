@@ -6,12 +6,8 @@ import uuid
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import app
 
-
-@pytest.fixture()
-def client() -> TestClient:
-    return TestClient(app)
+pytestmark = pytest.mark.mysql
 
 
 def _uname(prefix: str) -> str:
@@ -38,6 +34,13 @@ def test_register_and_login(client: TestClient) -> None:
     # 错误密码
     resp = client.post("/api/auth/login", json={"username": name, "password": "wrong"})
     assert resp.status_code == 401
+
+
+def test_logout_revokes_current_login(client: TestClient) -> None:
+    headers = {"Authorization": "Bearer " + _register(client, _uname("logout"))}
+    assert client.get("/api/auth/me", headers=headers).status_code == 200
+    assert client.post("/api/auth/logout", headers=headers).status_code == 200
+    assert client.get("/api/auth/me", headers=headers).status_code == 401
 
 
 @pytest.mark.parametrize(
@@ -78,7 +81,8 @@ def test_me_requires_auth(client: TestClient) -> None:
     assert resp.json()["role"] == "user"
 
 
-def test_sessions_isolated_between_users(client: TestClient) -> None:
+def test_sessions_isolated_between_users(client: TestClient, monkeypatch) -> None:
+    monkeypatch.setattr("app.services.rag.chat", lambda *args, **kwargs: "你好，请描述问题。")
     t1 = _register(client, _uname("isoa"))
     t2 = _register(client, _uname("isob"))
 

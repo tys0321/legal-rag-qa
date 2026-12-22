@@ -31,9 +31,9 @@ export default function ScenesCatalogPanel({ onPickActive }: Props) {
 
   return (
     <div className="lead-panel scenes-catalog">
-      <h2>场景分类</h2>
+      <h2>按问题咨询</h2>
       <p className="muted">
-        对标 <strong>{data?.total ?? 52}</strong> 一级分类，全部可点进对应咨询。
+        选择最接近你情况的类别，开启一次新咨询。之前的对话仍可在历史记录中查看。
       </p>
       {err && <p className="form-msg error">{err}</p>}
 

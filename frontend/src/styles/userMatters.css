@@ -1,0 +1,142 @@
+.archive-link {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin: 0 0 12px 48px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.archive-link button {
+  color: var(--primary);
+  background: #f0f5ff;
+  border-color: #c4d4ef;
+  font-weight: 600;
+}
+.user-matters {
+  --line: #dbe3ef;
+  --muted: #62718a;
+  max-width: 1000px;
+  overflow-wrap: anywhere;
+  scroll-padding-top: 18px;
+  line-height: 1.55;
+  font-size: 14px;
+}
+.user-matters h2 {
+  color: var(--primary-dark);
+  font-size: 23px;
+  line-height: 1.45;
+  margin: 18px 0 4px;
+}
+.user-matters h3 { font-size: 16px; color: var(--primary-dark); }
+.user-matters h3 small { color: var(--muted); font-weight: 500; margin-left: 6px; }
+.case-editor > p, .case-home p, .case-checks p, .case-fields > p, .case-actions p {
+  color: var(--muted);
+  font-size: 13px;
+}
+.case-editor .form-msg.error, .case-home .form-msg.error { color: #a62c36; }
+.case-fields, .case-actions, .case-empty, .case-tools > div:not(.case-notice), .case-tile {
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 22px;
+  margin: 18px 0;
+  border-radius: 15px;
+  min-width: 0;
+}
+.case-empty { text-align: center; padding: 72px 20px; }
+.case-empty p { margin: 8px 0 18px; }
+.case-flex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.case-library, .case-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.case-library { margin: 22px 0; }
+.case-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  margin: 0;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  color: var(--muted);
+  cursor: pointer;
+  transition: box-shadow 140ms, border-color 140ms;
+}
+.case-tile strong { font-size: 17px; line-height: 1.45; color: var(--primary-dark); }
+.case-tile:hover, .case-tile:focus-visible { border-color: #9cb4da; box-shadow: var(--shadow); }
+.case-tile progress { width: 100%; height: 7px; accent-color: #2c628e; }
+.case-excerpt {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  margin-bottom: auto;
+}
+.case-fields, .case-checks { display: grid; gap: 14px; }
+.case-fields > label, .case-grid > label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  color: #30496a;
+}
+.case-checks {
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.case-row { display: flex; align-items: center; gap: 9px; }
+.case-fields input:not([type=checkbox]), .case-fields textarea, .case-actions select {
+  background: #fbfcff;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: none;
+  font: inherit;
+  font-weight: 400;
+  padding: 9px 11px;
+  min-width: 0;
+}
+.case-fields input:not([type=checkbox]), .case-fields textarea { width: 100%; }
+.case-fields textarea { resize: vertical; max-height: 40vh; }
+.case-fields input:focus, .case-fields textarea:focus { border-color: #6994db; outline: 2px solid #d4e6fb; }
+.case-fields input[type=checkbox] { flex-shrink: 0; width: 17px; height: 17px; accent-color: #206551; }
+.case-row button { flex-shrink: 0; background: none; border: 0; color: var(--muted); padding: 8px 4px; cursor: pointer; }
+.case-row button:hover, .case-footer .danger { color: #a62c36; }
+.case-notice { background: #e6f3ec; color: #205e44; margin-top: 14px; padding: 10px 14px; border-radius: 8px; }
+.case-actions .btn-row { margin: 12px 0; }
+.case-actions select { max-width: 100%; }
+.user-matters :disabled:not(fieldset) { opacity: .65; cursor: not-allowed; }
+.case-footer {
+  position: sticky;
+  bottom: 0;
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: 0 -3px 20px rgba(30, 65, 101, .06);
+  border-radius: 12px;
+  padding: 12px;
+}
+.case-footer p { margin-bottom: 8px; }
+.case-footer .danger { margin-left: auto; }
+.case-tools .lead-panel { padding: 0; }
+.case-tools .lawyer-form, .case-tools .lawyer-form > label, .case-tools .lawyer-form input { min-width: 0; }
+@media (max-width: 900px) {
+  .case-grid, .case-library { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .archive-link { margin-left: 0; }
+  .case-fields, .case-actions, .case-tools > div:not(.case-notice), .case-tile { padding: 14px; }
+  .case-footer .btn-row { gap: 7px; }
+  .case-footer .btn-row button { font-size: 13px; padding: 9px 10px; }
+  .user-matters h2 { font-size: 21px; }
+  .case-row button { padding: 10px 0; }
+}

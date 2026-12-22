@@ -10,6 +10,7 @@ from app.repositories import leads as lead_repo
 from app.schemas.lead import (
     LeadContactRequest,
     LeadCreateRequest,
+    LeadDraftRequest,
     LeadEventOut,
     LeadListOut,
     LeadOut,
@@ -56,22 +57,39 @@ def _to_out(lead: dict, *, with_events: bool = False) -> LeadOut:
 
 @router.post("/leads", response_model=LeadOut)
 def create_lead(req: LeadCreateRequest, user: dict = Depends(get_current_user)) -> LeadOut:
-    try:
-        lead = lead_repo.create_lead(
-            user["id"],
-            title=req.title,
-            summary=req.summary,
-            scene=req.scene,
-            region=req.region,
-            contact=req.contact,
-            allow_push=req.allow_push,
-            firm_visible=req.firm_visible,
-            publish=req.publish,
-        )
-    except ValueError as exc:
-        raise AppError(str(exc), 400) from exc
+    lead = lead_repo.create_lead(user["id"], **req.model_dump())
     log_action(user["id"], user["username"], "lead_create", f"id={lead['id']} scene={req.scene}")
     return _to_out(lead, with_events=True)
+
+
+@router.post("/leads/drafts", response_model=LeadOut)
+def create_draft(req: LeadDraftRequest, user: dict = Depends(get_current_user)) -> LeadOut:
+    lead = lead_repo.create_lead(user["id"], **req.model_dump())
+    log_action(user["id"], user["username"], "lead_draft_create", f"id={lead['id']}")
+    return _to_out(lead, with_events=True)
+
+
+@router.put("/leads/{lead_id}/draft", response_model=LeadOut)
+def save_draft(lead_id: int, req: LeadDraftRequest, user: dict = Depends(get_current_user)) -> LeadOut:
+    lead = lead_repo.update_draft(lead_id, user["id"], **req.model_dump())
+    log_action(user["id"], user["username"], "lead_draft_save", f"id={lead_id}")
+    return _to_out(lead, with_events=True)
+
+
+@router.post("/leads/{lead_id}/publish", response_model=LeadOut)
+def publish_draft(lead_id: int, req: LeadCreateRequest, user: dict = Depends(get_current_user)) -> LeadOut:
+    if req.publish is not True:
+        raise AppError("请确认发布本次咨询")
+    lead = lead_repo.update_draft(lead_id, user["id"], **req.model_dump())
+    log_action(user["id"], user["username"], "lead_publish", f"id={lead_id}")
+    return _to_out(lead, with_events=True)
+
+
+@router.delete("/leads/{lead_id}/draft")
+def delete_draft(lead_id: int, user: dict = Depends(get_current_user)) -> dict[str, bool]:
+    lead_repo.delete_draft(lead_id, user["id"])
+    log_action(user["id"], user["username"], "lead_draft_delete", f"id={lead_id}")
+    return {"ok": True}
 
 
 @router.get("/leads", response_model=LeadListOut)
@@ -87,26 +105,34 @@ def list_leads(
     - firm：所内可见（同所认领且 firm_visible）
     - auto：律师端默认 plaza，用户端默认 mine
     """
-    access = lawyer_repo.lawyer_mode_access(user["id"])
+    profile = lawyer_repo.get_profile(user["id"]) or {}
+    admin = user.get("role") == "admin"
+    lawyer = profile.get("profession", "lawyer") == "lawyer"
+    approved = admin or (lawyer and profile.get("status") == "approved")
+    pending = lawyer and profile.get("status") == "pending"
     if scope == "auto":
-        scope = "plaza" if access in {"approved", "pending_readonly"} else "mine"
+        scope = "plaza" if approved or pending else "mine"
 
     if scope == "mine":
         items = lead_repo.list_for_user(user["id"])
     elif scope == "plaza":
-        if access == "approved":
+        if approved:
             items = lead_repo.list_for_lawyer(user["id"], scene=scene, region=region)
-        elif access == "pending_readonly":
-            profile = lawyer_repo.get_profile(user["id"]) or {}
-            items = lead_repo.list_open_plaza(
+        elif pending:
+            overview = lead_repo.list_open_plaza(
                 scene=scene,
                 region=region,
                 viewer_specialties=list(profile.get("specialties") or []),
                 viewer_region=profile.get("region") or "",
             )
+            # 仅投影匿名概览，不透出案件、用户标识及任何正文、联系渠道和事件。
+            items = [
+                {"id": -index, "user_id": 0, "scene": row["scene"],
+                 "region": lead_repo.mask_personal_numbers(row["region"]), "allow_push": False}
+                for index, row in enumerate(overview, 1)
+            ]
         else:
-            # 普通用户也可浏览广场（只读开放案源，无匹配分）
-            items = lead_repo.list_open_plaza(scene=scene, region=region)
+            raise AppError("请先通过律师认证", 403)
     elif scope == "firm":
         items = lead_repo.list_for_firm(user["id"])
     else:
